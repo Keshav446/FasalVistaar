@@ -6,17 +6,25 @@ import HelpSupport from "./features/HelpSupport/HelpSupport";
 import Products from "./features/products/Products";
 import Sellers from "./features/sellers/Sellers";
 import Knowledge from "./features/knowledge/Knowledge";
+import ProductDetails from "./features/products/ProductDetails";
+import SellerDashboard from "./dashboards/seller/sellerDashboard";
+import LocationTest from "./features/knowledge/LocationTest";
+import CropDetails from "./features/knowledge/CropDetails";
+import { LocationProvider } from "./context/LocationContext";
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <LocationProvider>
+        <Routes>
+          {/* Home Page */}
+          <Route path="/" element={<Home />} />
 
-        {/* Home Page */}
-        <Route path="/" element={<Home />} />
+          {/* Verify Product Page */}
+          <Route path="/verify-product" element={<VerifyProduct />} />
 
-        {/* Verify Product Page */}
-        <Route path="/verify-product" element={<VerifyProduct />} />
+          {/* Help and Support Page */}
+          <Route path="/help-support" element={<HelpSupport />} />
 
         {/* Help and Support Page */}
         <Route path="/help-support" element={<HelpSupport />} />
@@ -24,7 +32,15 @@ function App() {
         <Route path="/compare-products" element={<Products />} />
         <Route path="/sellers" element={<Sellers />} />
         <Route path = "/knowledge" element ={ <Knowledge/>} />
+        <Route path="/compare-products/:id" element={<ProductDetails />} />
+        <Route path="/seller-dashboard" element={<SellerDashboard />} />
       </Routes>
+          <Route path="/compare-products" element={<Products />} />
+          <Route path="/sellers" element={<Sellers />} />
+          <Route path="/knowledge" element={<Knowledge />} />
+          <Route path="/knowledge/:slug" element={<CropDetails />} />
+        </Routes>
+      </LocationProvider>
     </BrowserRouter>
   );
 }
