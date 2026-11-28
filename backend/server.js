@@ -6,6 +6,9 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const app = express();
+const cropRoutes = require("./routes/cropRoutes");
+const locationRoutes = require("./routes/locationRoutes");
+const regionRoutes = require("./routes/regionRoutes");
 
 // Middlewares
 app.use(cors({
@@ -13,6 +16,12 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+app.use("/api/crops", cropRoutes);
+
+app.use("/api/location", locationRoutes);
+
+app.use("/api/regions", regionRoutes);
 
 // Authentication Routes
 app.use("/api/auth", authRoutes);
