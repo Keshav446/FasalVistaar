@@ -4,7 +4,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
-
+const verificationRoutes = require("./Routes/VerificationRoutes");
 const app = express();
 
 // Middlewares
@@ -13,7 +13,7 @@ app.use(cors({
 }));
 
 app.use(express.json());
-
+app.use("/api/verification", verificationRoutes);
 // Test API
 app.get("/", (req, res) => {
   res.status(200).json({
