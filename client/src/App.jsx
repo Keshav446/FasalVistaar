@@ -8,6 +8,7 @@ import Sellers from "./features/sellers/Sellers";
 import Knowledge from "./features/knowledge/Knowledge";
 import ProductDetails from "./features/products/ProductDetails";
 import SellerDashboard from "./dashboards/seller/sellerDashboard";
+import CustomCompare from "./features/products/CustomCompare";
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
         <Route path = "/knowledge" element ={ <Knowledge/>} />
         <Route path="/compare-products/:id" element={<ProductDetails />} />
         <Route path="/seller-dashboard" element={<SellerDashboard />} />
+        <Route path="/compare-custom" element={<CustomCompare />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,5 +1,5 @@
 const Seller = require("../models/Seller");
-const Product = require("../models/Product");
+const Product = require("../models/ShopProduct");
 const ApiError = require("../utils/ApiError");
 const { clearCache } = require("../middleware/cache");
 
@@ -39,16 +39,13 @@ const STOCK_FIELDS = "name brand unit category price ingredients";
 
 // GET /api/sellers/mine   (seller/admin) – the logged-in user's own shop, or null if none yet
 const getMySeller = async (req, res) => {
-  const seller = await Seller.findOne({ owner: req.user.id })
-    .populate("stock.product", STOCK_FIELDS)
-    .lean();
+  const seller = await Seller.findOne({ owner: req.user.id }).populate("stock.product", STOCK_FIELDS);
   res.json({ success: true, data: seller });
 };
 
+// GET /api/sellers/:id   (with details of every product in stock)
 const getSeller = async (req, res) => {
-  const seller = await Seller.findById(req.params.id)
-    .populate("stock.product", STOCK_FIELDS)
-    .lean();
+  const seller = await Seller.findById(req.params.id).populate("stock.product", STOCK_FIELDS);
   if (!seller) throw new ApiError(404, "Seller not found");
   res.json({ success: true, data: seller });
 };

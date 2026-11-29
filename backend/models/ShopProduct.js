@@ -1,10 +1,16 @@
 const mongoose = require("mongoose");
 
+// Shop catalogue product (price, specs, ingredients ...).
+// NOT the same as models/Product.js, which belongs to the verification feature (batch records).
+
 const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: [true, "Name is required"], trim: true, minlength: 2 },
     brand: { type: String, required: true, trim: true },
-    category: { type: String, required: true, enum: ["Fertilizer", "Irrigation"] },
+    category: { type: String, required: true, enum: ["Fertilizer", "Irrigation", "Seeds"] },
+    // Finer group inside a category, e.g. "Drip Irrigation". Products can only be compared with the same type.
+    type: { type: String, trim: true },
+    description: { type: String, trim: true, maxlength: 400 },
     crops: { type: [String], validate: [(v) => v.length > 0, "Add at least one crop"] },
     price: { type: Number, required: true, min: 0 },
     unit: { type: String, required: true, trim: true },
@@ -31,6 +37,7 @@ const productSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    collection: "shopproducts",
     toJSON: {
       flattenMaps: true,
       transform: (_doc, ret) => {
@@ -43,7 +50,7 @@ const productSchema = new mongoose.Schema(
   }
 );
 
-productSchema.index({ category: 1, price: 1 });
+productSchema.index({ category: 1, type: 1, price: 1 });
 productSchema.index({ crops: 1 });
 
-module.exports = mongoose.model("Product", productSchema);
+module.exports = mongoose.model("ShopProduct", productSchema);

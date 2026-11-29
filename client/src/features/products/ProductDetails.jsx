@@ -46,7 +46,7 @@ export default function ProductDetails() {
 
   return (
     <PageShell
-      label={product.category.toUpperCase()}
+      label={(product.type || product.category).toUpperCase()}
       title={product.name}
       lead={<>{product.brand} · {product.rating}★ <VerifiedBadge {...product.verification} /></>}
     >

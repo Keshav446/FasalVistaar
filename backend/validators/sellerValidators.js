@@ -3,6 +3,7 @@ const { z } = require("zod");
 const sellerBody = z.object({
   name: z.string().trim().min(2),
   area: z.string().trim().min(2),
+  address: z.string().trim().min(5).max(250).optional(),
   phone: z.string().trim().regex(/^[0-9+\-\s]{8,15}$/, "Enter a valid phone number"),
   location: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).optional(),
 });

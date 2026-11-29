@@ -1,4 +1,4 @@
-const Product = require("../models/Product");
+const Product = require("../models/ShopProduct");
 const Seller = require("../models/Seller");
 const ApiError = require("../utils/ApiError");
 const { scoreProduct, rankSellers } = require("../utils/scoring");
@@ -9,7 +9,7 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // GET /api/products?search=&crop=&category=&maxPrice=&verifiedOnly=&sort=&page=&limit=
 const listProducts = async (req, res) => {
-  const { page, limit, search, crop, category, maxPrice, verifiedOnly, sort } = req.query;
+  const { page, limit, search, crop, category, type, maxPrice, verifiedOnly, sort } = req.query;
 
   const filter = {};
   if (search) {
@@ -20,6 +20,7 @@ const listProducts = async (req, res) => {
   }
   if (crop) filter.crops = crop;
   if (category) filter.category = category;
+  if (type) filter.type = type;
   if (maxPrice !== undefined) filter.price = { $lte: maxPrice };
   if (verifiedOnly === "true") filter["verification.status"] = "verified";
 
@@ -53,6 +54,12 @@ const compareProducts = async (req, res) => {
   const { ids, crop, maxPrice } = req.query;
   const docs = await Product.find({ _id: { $in: ids } });
   if (docs.length !== ids.length) throw new ApiError(404, "One or more products were not found");
+
+  // Only like-for-like comparisons: every product must be in the same group (e.g. all "Drip Irrigation")
+  const groups = new Set(docs.map((d) => d.type || d.category));
+  if (groups.size > 1) {
+    throw new ApiError(400, `You can only compare products of the same category. You selected: ${[...groups].join(", ")}`);
+  }
 
   const items = docs.map((d) => ({ ...d.toJSON(), matchScore: scoreProduct(d, { crop, budget: maxPrice }) }));
   items.sort((a, b) => b.matchScore - a.matchScore);
