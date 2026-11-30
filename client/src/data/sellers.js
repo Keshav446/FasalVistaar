@@ -1,7 +1,44 @@
-// DUMMY DATA – prices here are per-seller prices for a product id.
-export const sellers = [
-  { id: "s1", name: "Shree Krishi Kendra", area: "Chomu, Jaipur", distanceKm: 6, rating: 4.7, verified: true, phone: "98xxxxxx01", prices: { p1: 266, p2: 1350, p5: 24500 } },
-  { id: "s2", name: "Kisan Agro Store", area: "Sanganer, Jaipur", distanceKm: 14, rating: 4.2, verified: true, phone: "98xxxxxx02", prices: { p1: 270, p3: 1470, p4: 760 } },
-  { id: "s3", name: "Rajasthan Beej Bhandar", area: "Dudu, Jaipur", distanceKm: 31, rating: 4.5, verified: true, phone: "98xxxxxx03", prices: { p1: 266, p2: 1380, p3: 1450 } },
-  { id: "s4", name: "Sinchai Solutions", area: "Jhotwara, Jaipur", distanceKm: 9, rating: 3.8, verified: false, phone: "98xxxxxx04", prices: { p5: 25200, p6: 9800 } },
-];
+const mongoose = require("mongoose");
+
+// One entry per product the shop sells
+const stockSchema = new mongoose.Schema(
+  {
+    product: { type: mongoose.Schema.Types.ObjectId, ref: "ShopProduct", required: true },
+    price: { type: Number, required: true, min: 0 },
+    // How many units the shop has. 0 = out of stock (users see this).
+    quantity: { type: Number, required: true, min: 0, default: 0 },
+  },
+  { _id: false }
+);
+
+const sellerSchema = new mongoose.Schema(
+  {
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true },
+    name: { type: String, required: true, trim: true, minlength: 2 },
+    area: { type: String, required: true, trim: true },
+    phone: { type: String, required: true, trim: true },
+    address: { type: String, trim: true, maxlength: 250 }, // full address, shown on the Google map
+    rating: { type: Number, default: 0, min: 0, max: 5 },
+    verified: { type: Boolean, default: false }, // only an admin can change this
+    location: {
+      lat: { type: Number, min: -90, max: 90 },
+      lng: { type: Number, min: -180, max: 180 },
+    },
+    stock: [stockSchema],
+  },
+  {
+    timestamps: true,
+    toJSON: {
+      transform: (_doc, ret) => {
+        ret.id = ret._id.toString();
+        delete ret._id;
+        delete ret.__v;
+        return ret;
+      },
+    },
+  }
+);
+
+sellerSchema.index({ "stock.product": 1 });
+
+module.exports = mongoose.model("Seller", sellerSchema);

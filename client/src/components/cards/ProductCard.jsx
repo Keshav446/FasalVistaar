@@ -6,14 +6,14 @@ export function VerifiedBadge({ status, source }) {
   return <span className={`badge ${ok ? "badge-ok" : "badge-warn"}`} title={source}>{ok ? "Verified" : "Not verified"}</span>;
 }
 
-export default function ProductCard({ product, score, selected, onToggleCompare, disableCompare, onOpen }) {
+export default function ProductCard({ product, score, selected, onToggleCompare, disableCompare, disabledReason, onOpen }) {
   return (
     <article className={`card ${selected ? "card-selected" : ""}`}>
       <div className="card-head">
         <h3><Link className="card-title" to={`/compare-products/${product.id}`}>{product.name}</Link></h3>
         <VerifiedBadge {...product.verification} />
       </div>
-      <p className="muted">{product.brand} · {product.category} · {product.rating}★</p>
+      <p className="muted">{product.brand} · {product.type || product.category} · {product.rating}★</p>
       <p className="price">{rupees(product.price)} <span className="muted">/ {product.unit}</span></p>
       {product.ingredients.length > 0 && (
         <div className="npk" aria-label="Nutrient content">
@@ -40,7 +40,7 @@ export default function ProductCard({ product, score, selected, onToggleCompare,
       )}
       <div className="card-actions">
         <button className="btn btn-ghost" onClick={() => onOpen(product)}>Find best shop</button>
-        <label className={`check ${disableCompare && !selected ? "disabled" : ""}`}>
+        <label className={`check ${disableCompare && !selected ? "disabled" : ""}`} title={disableCompare && !selected ? disabledReason : undefined}>
           <input type="checkbox" checked={selected} disabled={disableCompare && !selected} onChange={() => onToggleCompare(product.id)} />
           Compare
         </label>

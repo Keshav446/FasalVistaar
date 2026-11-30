@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 // One entry per product the shop sells
 const stockSchema = new mongoose.Schema(
   {
-    product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
+    product: { type: mongoose.Schema.Types.ObjectId, ref: "ShopProduct", required: true },
     price: { type: Number, required: true, min: 0 },
     // How many units the shop has. 0 = out of stock (users see this).
     quantity: { type: Number, required: true, min: 0, default: 0 },
@@ -17,6 +17,7 @@ const sellerSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, minlength: 2 },
     area: { type: String, required: true, trim: true },
     phone: { type: String, required: true, trim: true },
+    address: { type: String, trim: true, maxlength: 250 }, // full address, shown on the Google map
     rating: { type: Number, default: 0, min: 0, max: 5 },
     verified: { type: Boolean, default: false }, // only an admin can change this
     location: {

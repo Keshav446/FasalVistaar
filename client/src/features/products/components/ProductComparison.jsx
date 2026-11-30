@@ -8,6 +8,10 @@ export default function ProductComparison({ items, scores, onClose, onRemove }) 
   const ingredientNames = [...new Set(items.flatMap((i) => i.ingredients.map((g) => g.name)))];
   const specNames = [...new Set(items.flatMap((i) => Object.keys(i.specs || {})))];
   const pct = (i, n) => i.ingredients.find((g) => g.name === n)?.percent;
+  // Price per kg, only when every product is sold by weight (e.g. "45 kg bag")
+  const perKg = (i) => { const m = /(\d+(?:\.\d+)?)\s*kg/i.exec(i.unit || ""); return m ? i.price / Number(m[1]) : null; };
+  const showPerKg = items.every((i) => perKg(i) != null);
+  const cheapestKg = showPerKg ? Math.min(...items.map(perKg)) : 0;
 
   const Row = ({ label, render, highlight }) => (
     <tr><th scope="row">{label}</th>{items.map((i) => <td key={i.id} className={highlight?.(i) ? "win" : ""}>{render(i) || "—"}</td>)}</tr>
@@ -16,7 +20,7 @@ export default function ProductComparison({ items, scores, onClose, onRemove }) 
   return (
     <section className="compare" aria-label="Product comparison">
       <div className="compare-head">
-        <h2>Comparing {items.length} products</h2>
+        <h2>Comparing {items.length} {items[0].type || items[0].category} products</h2>
         <button className="btn btn-ghost" onClick={onClose}>Close</button>
       </div>
       <div className="table-wrap">
@@ -27,6 +31,9 @@ export default function ProductComparison({ items, scores, onClose, onRemove }) 
           <tbody>
             <Row label="Brand" render={(i) => i.brand} />
             <Row label="Price" render={(i) => `${rupees(i.price)} / ${i.unit}`} highlight={(i) => i.price === cheapest} />
+            {showPerKg && (
+              <Row label="Price per kg" render={(i) => rupees(Math.round(perKg(i) * 10) / 10)} highlight={(i) => perKg(i) === cheapestKg} />
+            )}
             <Row label="Rating" render={(i) => `${i.rating}★`} highlight={(i) => i.rating === topRating} />
             {ingredientNames.map((n) => (
               <Row key={n} label={n} render={(i) => pct(i, n) != null && `${pct(i, n)}%`}

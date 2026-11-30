@@ -1,12 +1,21 @@
 import { VerifiedBadge } from "../../../components/cards/ProductCard";
 
+// Shows everything technical about a product: ingredients (fertilizers),
+// specs (irrigation), suitable crops and where it was verified.
 export default function ProductSpecifications({ product }) {
-  const { ingredients = [], specs = {}, crops = [], verification } = product;
+  const { ingredients = [], specs = {}, crops = [], verification, description } = product;
   const specRows = Object.entries(specs);
   const maxPercent = Math.max(0, ...ingredients.map((i) => i.percent));
 
   return (
     <div className="specs">
+      {description && (
+        <section className="panel">
+          <h2>About this product</h2>
+          <p className="muted">{description}</p>
+        </section>
+      )}
+
       {ingredients.length > 0 && (
         <section className="panel">
           <h2>Ingredients (nutrient content)</h2>

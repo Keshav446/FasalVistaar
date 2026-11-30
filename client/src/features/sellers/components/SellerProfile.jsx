@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PageShell from "../../../components/layout/PageShell";
 import Notice from "../../../components/common/Notice";
+import MapEmbed from "../../../components/common/MapEmbed";
 import { VerifiedBadge } from "../../../components/cards/ProductCard";
 import { getSeller } from "../../../services/sellerService";
 import { rupees } from "../../../utils/scoring";
@@ -101,6 +102,8 @@ export default function SellerProfile({ seller, onBack }) {
             </dl>
             <a className="btn" href={`tel:${shop.phone}`} style={{ width: "100%", marginTop: 18 }}>Call shop</a>
             <p className="muted small" style={{ marginTop: 12 }}>Call to confirm stock and price before you visit.</p>
+            <MapEmbed query={shop.address || [shop.name, shop.area].join(", ")} lat={shop.location?.lat} lng={shop.location?.lng} title={`${shop.name} on the map`} />
+            {shop.address && <p className="muted small" style={{ marginTop: 10 }}>{shop.address}</p>}
           </aside>
         </div>
       )}
