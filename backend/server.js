@@ -1,10 +1,18 @@
-
 require("dotenv").config();
+const dns = require("node:dns");
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 const connectDB = require("./config/db");
+const verificationRoutes = require("./Routes/VerificationRoutes");
 const authRoutes = require("./routes/authRoutes");
+const productRoutes = require("./routes/productRoutes");
+const sellerRoutes = require("./routes/sellerRoutes");
+const { apiLimiter } = require("./middleware/rateLimiter");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
+
 const app = express();
 const cropRoutes = require("./routes/cropRoutes");
 const locationRoutes = require("./routes/locationRoutes");
@@ -12,11 +20,18 @@ const regionRoutes = require("./routes/regionRoutes");
 const chatbotRoutes = require("./routes/chatbotRoutes");
 
 // Middlewares
+app.use(helmet());
 app.use(cors({
-  origin: process.env.CLIENT_URL
+  origin: process.env.CLIENT_URL,
+  exposedHeaders: ["X-Cache"]   // lets the browser read the cache HIT/MISS header
 }));
 
 app.use(express.json());
+app.use("/api/verification", verificationRoutes);
+app.use(express.json({ limit: "100kb" }));
+
+// Rate limit every /api request (returns HTTP 429 when exceeded)
+app.use("/api", apiLimiter);
 
 app.use("/api/crops", cropRoutes);
 
@@ -28,6 +43,10 @@ app.use("/api/regions", regionRoutes);
 
 // Authentication Routes
 app.use("/api/auth", authRoutes);
+
+// Product + Seller Routes
+app.use("/api/products", productRoutes);
+app.use("/api/sellers", sellerRoutes);
 
 // Test API
 app.get("/", (req, res) => {
@@ -45,6 +64,10 @@ app.get("/api/health", (req, res) => {
     database: "Connected"
   });
 });
+
+// Must stay LAST: unknown routes and all errors
+app.use(notFound);
+app.use(errorHandler);
 
 // Start server after database connection
 const startServer = async () => {
