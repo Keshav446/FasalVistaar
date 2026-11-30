@@ -35,7 +35,6 @@ function App() {
         <Route path = "/knowledge" element ={ <Knowledge/>} />
         <Route path="/compare-products/:id" element={<ProductDetails />} />
         <Route path="/seller-dashboard" element={<SellerDashboard />} />
-      </Routes>
           <Route path="/compare-products" element={<Products />} />
           <Route path="/sellers" element={<Sellers />} />
           <Route path="/knowledge" element={<Knowledge />} />
