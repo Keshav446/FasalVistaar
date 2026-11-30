@@ -22,14 +22,14 @@ function AIExpert() {
             better farming decisions.
           </p>
 
-          <Link to="/ask-ai" className="ai-expert-button">
+          <Link to="/ask-expert" className="ai-expert-button">
             Ask AI Expert <span>→</span>
           </Link>
         </div>
 
         <div className="ai-expert-image">
           <img
-            src="/images/ai-farming-expert.jpg"
+            src="https://res.cloudinary.com/yamd18m3/image/upload/v1795901406/Gemini_Generated_Image_l4wlacl4wlacl4wl.png"
             alt="AI-powered farming assistant"
             loading="lazy"
           />

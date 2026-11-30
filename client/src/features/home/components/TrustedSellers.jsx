@@ -9,7 +9,7 @@ function TrustedSellers() {
 
         <div className="seller-image">
           <img
-            src="/images/trusted-sellers.jpg"
+            src="https://res.cloudinary.com/yamd18m3/image/upload/v1795901290/trust.jpg"
             alt="Agricultural products and trusted seller"
             loading="lazy"
           />

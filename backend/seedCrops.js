@@ -11,7 +11,7 @@ const crops = [
     name: "Wheat",
     hindi: "Gehu",
     category: "Cereal",
-    image: "/images/crops/wheat.jpg",
+    image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889026/wheat.jpg",
     slug: "wheat",
 
     description:
@@ -56,7 +56,7 @@ const crops = [
     name: "Rice",
     hindi: "Dhan",
     category: "Cereal",
-    image: "/images/crops/rice.jpg",
+    image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889026/rice.jpg",
     slug: "rice",
 
     description:
@@ -104,7 +104,7 @@ const crops = [
     name: "Mustard",
     hindi: "Sarson",
     category: "Oilseed",
-    image: "/images/crops/mustard.jpg",
+    image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889025/mustard.jxl",
     slug: "mustard",
 
     description:
@@ -150,7 +150,7 @@ const crops = [
     name: "Cotton",
     hindi: "Kapas",
     category: "Cash Crop",
-    image: "/images/crops/cotton.jpg",
+    image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889026/cotton.jpg",
     slug: "cotton",
 
     description:
@@ -198,7 +198,7 @@ const crops = [
     name: "Maize",
     hindi: "Makka",
     category: "Cereal",
-    image: "/images/crops/maize.jpg",
+    image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795878706/maize.jpg",
     slug: "maize",
 
     description:
@@ -244,7 +244,7 @@ const crops = [
     name: "Bajra",
     hindi: "Pearl Millet",
     category: "Millet",
-    image: "/images/crops/bajra.jpg",
+    image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889026/bajra.jpg",
     slug: "bajra",
 
     description:
@@ -290,7 +290,7 @@ const crops = [
     name: "Sugarcane",
     hindi: "Ganna",
     category: "Cash Crop",
-    image: "/images/crops/sugarcane.jpg",
+    image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889027/sugarcane.jpg",
     slug: "sugarcane",
 
     description:
@@ -337,7 +337,7 @@ const crops = [
     name: "Groundnut",
     hindi: "Moongfali",
     category: "Oilseed",
-    image: "/images/crops/groundnut.jpg",
+    image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889025/groundnut.jpg",
     slug: "groundnut",
 
     description:

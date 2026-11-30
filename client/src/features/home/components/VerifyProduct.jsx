@@ -27,7 +27,7 @@ function VerifyProduct() {
 
         <div className="verify-image">
           <img
-            src="/images/product-verification.jpg"
+            src="https://res.cloudinary.com/yamd18m3/image/upload/v1795900705/Gemini_Generated_Image_40zpa740zpa740zp.png"
             alt="Agricultural product verification"
             loading="lazy"
           />
