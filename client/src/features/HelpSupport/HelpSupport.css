@@ -445,3 +445,24 @@
         padding: 17px;
     }
 }
+.support-feedback {
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.support-feedback.success {
+    background: #e8f3e2;
+    color: #355b2a;
+}
+
+.support-feedback.error {
+    background: #fde8e5;
+    color: #a12b21;
+}
+
+.contact-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}

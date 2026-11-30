@@ -1,9 +1,10 @@
 
 /* =========================================
    FASALVISTAAR - VERIFY PRODUCT
-   COLOR THEME
+   COMPLETE UPDATED STYLESHEET
 ========================================= */
 
+/* COLORS */
 :root {
     --primary: #556B2F;
     --dark-olive: #3F5126;
@@ -18,53 +19,53 @@
     --error: #B5473C;
 }
 
-
-/* =========================================
-   GENERAL STYLING
-========================================= */
-
+/* GLOBAL */
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
 }
 
 .verify-page {
-    min-height: 100vh;
     width: 100%;
+    min-height: 100vh;
     background: var(--cream);
     color: var(--dark-text);
     font-family: 'Poppins', sans-serif;
 }
-
 
 /* =========================================
    HERO SECTION
 ========================================= */
 
 .verify-hero {
-    text-align: center;
-    background: var(--beige);
+    width: 100%;
+    min-height: 420px;
     padding: 65px 20px;
+    background: var(--beige);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
 
 .hero-tag {
     display: inline-block;
-    padding: 8px 17px;
+    padding: 8px 22px;
     background: #E5EADB;
     color: var(--dark-olive);
     border-radius: 30px;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 1px;
-    margin-bottom: 20px;
+    margin-bottom: 25px;
 }
 
 .verify-hero h1 {
-    font-size: 43px;
+    font-size: 48px;
     font-weight: 800;
     color: var(--dark-text);
-    margin-bottom: 15px;
+    margin: 20px 0;
+    line-height: 1.2;
 }
 
 .verify-hero h1 span {
@@ -72,67 +73,83 @@
 }
 
 .verify-hero p {
-    max-width: 650px;
-    margin: auto;
+    max-width: 850px;
+    margin: 0 auto;
     color: var(--muted);
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.9;
 }
-
 
 /* =========================================
    MAIN CONTAINER
 ========================================= */
 
 .verify-container {
+    display: block;
     width: 92%;
     max-width: 1450px;
-    margin: 60px auto;
+    margin: 75px auto;
 }
 
 .section-heading {
+    display: block;
+    width: 100%;
     text-align: center;
-    margin-bottom: 35px;
+    margin: 0 auto 55px;
 }
 
 .section-heading h2 {
-    font-size: 26px;
+    font-size: 30px;
     color: var(--dark-olive);
+    margin-bottom: 12px;
+    text-align: center;
 }
 
 .section-heading p {
     color: var(--muted);
-    font-size: 13px;
-    margin-top: 8px;
+    font-size: 15px;
+    text-align: center;
 }
 
-
 /* =========================================
-   THREE EQUAL VERIFICATION CARDS
+   THREE VERIFICATION CARDS
 ========================================= */
 
 .verification-cards {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     align-items: stretch;
-    gap: 25px;
+    gap: 30px;
     width: 100%;
+    margin: 0 auto;
 }
 
-.verify-card {
-    flex: 1;
+/* Direct children are the three cards */
+.verification-cards > * {
+    width: 100%;
     min-width: 0;
-    width: 33.33%;
-    padding: 27px 23px;
-} 
+    max-width: none;
+}
+
+/* Individual cards */
+.verify-card {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 30px 25px;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    transition: 0.3s ease;
+}
 
 .verify-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     border-color: var(--sage);
-    box-shadow: 0 12px 28px rgba(63, 81, 38, 0.12);
+    box-shadow: 0 12px 28px rgba(63, 81, 38, 0.10);
 }
-
 
 /* =========================================
    CARD HEADER
@@ -142,63 +159,56 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 22px;
+    margin-bottom: 25px;
 }
 
 .card-icon {
-    width: 48px;
-    height: 48px;
-
+    width: 55px;
+    height: 55px;
     background: #EAF0DF;
     color: var(--dark-olive);
-
-    border-radius: 12px;
-
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-
     font-size: 27px;
 }
 
 .card-number {
-    font-size: 23px;
-    font-weight: 700;
+    font-size: 25px;
+    font-weight: 600;
     color: var(--sage);
 }
 
 .verify-card h3 {
     color: var(--dark-olive);
-    font-size: 19px;
-    margin-bottom: 10px;
+    font-size: 22px;
+    margin-bottom: 12px;
 }
 
 .card-description {
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.8;
-    min-height: 65px;
-    margin-bottom: 20px;
+    min-height: 75px;
+    margin-bottom: 25px;
 }
 
-
 /* =========================================
-   QR SCANNER SECTION
+   QR SCANNER
 ========================================= */
 
 .qr-box {
+    width: 100%;
+    min-height: 300px;
+    padding: 25px 15px;
     background: var(--beige);
     border: 1px dashed var(--sage);
     border-radius: 12px;
-
-    min-height: 250px;
-    padding: 25px 15px;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     text-align: center;
     margin-bottom: 20px;
 }
@@ -211,34 +221,29 @@
 
 .qr-box h4 {
     color: var(--dark-olive);
-    font-size: 14px;
+    font-size: 17px;
 }
 
 .qr-box p {
-    font-size: 11px;
+    font-size: 13px;
     color: var(--muted);
-    margin-top: 10px;
-    line-height: 1.6;
+    margin-top: 12px;
+    line-height: 1.7;
 }
 
 .card-note {
     text-align: center;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     margin-top: 12px;
 }
 
-
-/* =========================================
-   OR DIVIDER
-========================================= */
-
+/* OR DIVIDER */
 .or-divider {
     display: flex;
     align-items: center;
     gap: 12px;
     margin: 20px 0;
-
     color: var(--muted);
     font-size: 12px;
 }
@@ -251,42 +256,43 @@
     background: #DEDACF;
 }
 
-
 /* =========================================
    MANUAL PRODUCT FORM
 ========================================= */
 
 .product-form {
+    width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 18px;
     flex: 1;
 }
 
 .form-group {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
 }
 
 .form-group label {
     color: var(--dark-text);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 500;
 }
 
 .form-group input,
 .form-group select {
     width: 100%;
-    padding: 12px;
-
+    min-width: 0;
+    padding: 14px;
     background: var(--cream);
     border: 1px solid #DEDACF;
-    border-radius: 8px;
+    border-radius: 9px;
     outline: none;
-
     color: var(--dark-text);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .form-group input:focus,
@@ -299,27 +305,22 @@
     color: #A2A294;
 }
 
-
 /* =========================================
    BUTTONS
 ========================================= */
 
 .verify-btn {
     width: 100%;
-    padding: 13px 15px;
+    padding: 15px;
     margin-top: 15px;
-
     background: var(--primary);
     color: white;
-
     border: none;
     border-radius: 9px;
-
-    font-size: 13px;
-    font-weight: 600;
-
+    font-size: 15px;
+    font-weight: 500;
     cursor: pointer;
-    transition: 0.3s;
+    transition: 0.3s ease;
 }
 
 .verify-btn:hover {
@@ -331,28 +332,31 @@
     transform: scale(0.98);
 }
 
+.verify-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
 
 /* =========================================
-   IMAGE UPLOAD SECTION
+   IMAGE UPLOAD
 ========================================= */
 
 .upload-box {
+    width: 100%;
+    min-width: 0;
     min-height: 300px;
-
+    padding: 25px 20px;
     background: var(--beige);
     border: 2px dashed var(--sage);
     border-radius: 12px;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     text-align: center;
-    padding: 20px;
-
     cursor: pointer;
-    transition: 0.3s;
+    transition: 0.3s ease;
 }
 
 .upload-box:hover {
@@ -368,54 +372,104 @@
 
 .upload-box h4 {
     color: var(--dark-olive);
-    font-size: 14px;
+    font-size: 17px;
 }
 
 .upload-box p {
     color: var(--muted);
-    font-size: 11px;
-    margin: 8px 0 18px;
+    font-size: 13px;
+    margin: 10px 0 20px;
 }
 
 .browse-btn {
     background: var(--primary);
     color: white;
-
-    padding: 10px 20px;
+    padding: 12px 22px;
     border-radius: 8px;
-
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
 }
 
 .file-note {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     margin-top: 15px;
 }
 
 .product-preview {
+    display: block;
     width: 100%;
-    height: 170px;
+    height: 190px;
     object-fit: contain;
     margin-bottom: 15px;
     border-radius: 8px;
 }
 
+/* =========================================
+   CAMERA PREVIEW
+========================================= */
+
+.camera-container {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.camera-container video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #222;
+}
+
+.camera-container button {
+    width: 100%;
+    padding: 13px 15px;
+    border: none;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.camera-container button:hover {
+    background: var(--dark-olive);
+}
+
+/* Selected file */
 .selected-file {
+    width: 100%;
+    min-width: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
-
     margin-top: 12px;
     color: var(--success);
-    font-size: 11px;
+    font-size: 12px;
+}
 
+.selected-file span {
+    flex: 1;
+    min-width: 0;
     overflow-wrap: anywhere;
 }
 
 .selected-file button {
+    flex-shrink: 0;
+    padding: 5px 8px;
     border: none;
     background: transparent;
     color: var(--error);
@@ -423,15 +477,14 @@
     font-weight: 600;
 }
 
-
 /* =========================================
    VERIFICATION RESULT
 ========================================= */
 
 .result-section {
+    width: 100%;
     margin-top: 45px;
     padding: 30px;
-
     background: white;
     border: 1px solid #E6E2D6;
     border-radius: 15px;
@@ -466,14 +519,11 @@
     flex: 1 1 180px;
     min-width: 0;
     padding: 17px;
-
     background: var(--beige);
     border-radius: 9px;
-
     display: flex;
     flex-direction: column;
     gap: 8px;
-
     overflow-wrap: anywhere;
 }
 
@@ -490,15 +540,12 @@
 .result-message {
     margin-top: 20px;
     padding: 18px;
-
     background: #EAF0DF;
     border-radius: 9px;
-
     color: var(--dark-olive);
     font-size: 12px;
     line-height: 1.8;
 }
-
 
 /* =========================================
    VERIFICATION BADGES
@@ -507,7 +554,6 @@
 .verification-badge {
     display: inline-block;
     padding: 8px 14px;
-
     border-radius: 20px;
     font-size: 11px;
     font-weight: 600;
@@ -533,19 +579,18 @@
     color: var(--muted);
 }
 
-
 /* =========================================
    TRUST SECTION
 ========================================= */
 
 .trust-section {
+    width: 100%;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 25px;
-
-    padding: 25px 30px;
+    padding: 30px 40px;
     margin-top: 65px;
-
     background: #EAF0DF;
     border-radius: 15px;
 }
@@ -556,26 +601,27 @@
 
 .trust-content {
     flex: 1;
+    text-align: center;
 }
 
 .trust-content h3 {
     color: var(--dark-olive);
-    font-size: 17px;
-    margin-bottom: 7px;
+    font-size: 20px;
+    margin-bottom: 8px;
 }
 
 .trust-content p {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 14px;
     line-height: 1.8;
 }
 
-
 /* =========================================
-   HOW IT WORKS SECTION
+   HOW IT WORKS
 ========================================= */
 
 .how-section {
+    width: 100%;
     margin-top: 70px;
     text-align: center;
 }
@@ -594,7 +640,6 @@
 .step {
     flex: 1;
     padding: 25px 18px;
-
     background: var(--beige);
     border-radius: 13px;
 }
@@ -602,16 +647,12 @@
 .step span {
     width: 43px;
     height: 43px;
-
     display: inline-flex;
     justify-content: center;
     align-items: center;
-
     background: var(--primary);
     color: white;
-
     border-radius: 50%;
-
     font-weight: 700;
     margin-bottom: 15px;
 }
@@ -628,18 +669,16 @@
     line-height: 1.8;
 }
 
-
 /* =========================================
    FOOTER
 ========================================= */
 
 .verify-footer {
+    width: 100%;
     margin-top: 70px;
     padding: 35px 20px;
-
     background: var(--dark-olive);
     color: var(--cream);
-
     text-align: center;
 }
 
@@ -659,29 +698,30 @@
     font-size: 10px;
 }
 
-
 /* =========================================
    RESPONSIVE DESIGN
 ========================================= */
 
 /* Tablet */
-
-@media (max-width: 850px) {
+@media (max-width: 900px) {
     .verification-cards {
-        flex-wrap: wrap;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 22px;
     }
 
-    .verify-card {
-        flex: 1 1 100%;
-        width: 100%;
+    .verify-hero {
+        min-height: 360px;
+    }
+
+    .verify-hero h1 {
+        font-size: 40px;
     }
 }
 
 /* Mobile */
-
 @media (max-width: 600px) {
-
     .verify-hero {
+        min-height: 320px;
         padding: 45px 18px;
     }
 
@@ -689,22 +729,44 @@
         font-size: 30px;
     }
 
+    .verify-hero p {
+        font-size: 13px;
+    }
+
     .verify-container {
         width: 92%;
         margin: 40px auto;
     }
 
+    .section-heading {
+        margin-bottom: 30px;
+    }
+
+    .section-heading h2 {
+        font-size: 22px;
+    }
+
     .verification-cards {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 25px;
     }
 
     .verify-card {
-        width: 100%;
+        padding: 22px 18px;
+    }
+
+    .card-description {
+        min-height: auto;
     }
 
     .trust-section {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
+        padding: 25px 20px;
+    }
+
+    .trust-content {
+        text-align: center;
     }
 
     .steps {
@@ -715,9 +777,178 @@
         align-items: flex-start;
         flex-direction: column;
     }
-
-    .section-heading h2 {
-        font-size: 21px;
-    }
-
 }
+
+/* OCR Extracted Text */
+
+.ocr-result {
+    width: 100%;
+    margin-top: 25px;
+    padding: 22px;
+    background: var(--beige);
+    border: 1px solid var(--sage);
+    border-radius: 12px;
+}
+
+.ocr-result h3 {
+    color: var(--dark-olive);
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.ocr-result p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.ocr-text {
+    width: 100%;
+    padding: 16px;
+    background: var(--cream);
+    border-radius: 8px;
+    color: var(--dark-text);
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+
+/* Editable OCR product details */
+
+.extracted-details {
+    width: 100%;
+    margin-top: 25px;
+    padding: 25px;
+    background: var(--beige);
+    border: 1px solid var(--sage);
+    border-radius: 12px;
+}
+
+.extracted-details h3 {
+    color: var(--dark-olive);
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.extracted-details > p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.editable-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.editable-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.editable-field label {
+    color: var(--dark-olive);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.editable-field input,
+.editable-field select {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid var(--sage);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--dark-text);
+    font-size: 14px;
+    outline: none;
+}
+
+.editable-field input:focus,
+.editable-field select:focus {
+    border-color: var(--dark-olive);
+}
+
+.editable-field input:disabled,
+.editable-field select:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+.confirm-details-btn {
+    margin-top: 24px;
+    padding: 14px 25px;
+    border: none;
+    border-radius: 8px;
+    background: var(--dark-olive);
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.confirm-details-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.confirmation-message {
+    margin-top: 15px;
+    color: var(--dark-olive);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    .editable-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.confirm-details-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+
+.verification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.verification-badge.verified {
+    background: #dcefe0;
+    color: #236b36;
+}
+
+.verification-badge.pending {
+    background: #eeeee7;
+    color: #686b5e;
+}
+
+.verification-badge.suspicious {
+    background: #fce3df;
+    color: #a83225;
+}
+
+.verification-badge.unverified {
+    background: #fff0d5;
+    color: #895b12;
+}
+
+.verification-badge.failed {
+    background: #f5dede;
+    color: #9b2525;
+}
+

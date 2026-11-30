@@ -2,131 +2,138 @@
 import React, { useState } from "react";
 
 function ManualForm({ onVerify }) {
+  const [formData, setFormData] = useState({
+    productName: "",
+    brand: "",
+    batchNumber: "",
+    category: "",
+    registrationNumber: ""
+  });
 
-    const [formData, setFormData] = useState({
-        productName: "",
-        brand: "",
-        batchNumber: "",
-        category: "",
-        registrationNumber: ""
-    });
+  const [loading, setLoading] = useState(false);
 
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
-    };
+  const handleChange = (e) => {
+    setFormData((previous) => ({
+      ...previous,
+      [e.target.name]: e.target.value
+    }));
+  };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        onVerify({
-            ...formData,
-            method: "Manual Entry"
-        });
-    };
+    if (!onVerify) {
+      alert("Verification service is unavailable.");
+      return;
+    }
 
-    return (
+    try {
+      setLoading(true);
 
-        <div className="verify-card">
+      await onVerify({
+        ...formData,
+        method: "Manual Entry"
+      });
 
-            <div className="card-top">
-                <div className="card-icon">✎</div>
-                <span className="card-number">02</span>
-            </div>
+    } catch (error) {
+      console.error("Manual Form Error:", error);
+      alert(error.message || "Unable to verify product.");
 
-            <h3>Enter Product Details</h3>
+    } finally {
+      setLoading(false);
+    }
+  };
 
-            <p className="card-description">
-                Don't have a QR code? Enter your product
-                information manually.
-            </p>
+  return (
+    <div className="verify-card">
 
-            <form
-                className="product-form"
-                onSubmit={handleSubmit}
-            >
+      <div className="card-top">
+        <div className="card-icon">✎</div>
+        <span className="card-number">02</span>
+      </div>
 
-                <div className="form-group">
-                    <label>Product Name</label>
+      <h3>Enter Product Details</h3>
 
-                    <input
-                        type="text"
-                        name="productName"
-                        placeholder="Enter product name"
-                        value={formData.productName}
-                        onChange={handleChange}
-                        required
-                    />
-                </div>
+      <p className="card-description">
+        Don't have a QR code? Enter your product
+        information manually.
+      </p>
 
-                <div className="form-group">
-                    <label>Brand / Manufacturer</label>
+      <form className="product-form" onSubmit={handleSubmit}>
 
-                    <input
-                        type="text"
-                        name="brand"
-                        placeholder="Enter brand name"
-                        value={formData.brand}
-                        onChange={handleChange}
-                        required
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label>Batch / Lot Number</label>
-
-                    <input
-                        type="text"
-                        name="batchNumber"
-                        placeholder="Enter batch number"
-                        value={formData.batchNumber}
-                        onChange={handleChange}
-                        required
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label>Product Category</label>
-
-                    <select
-                        name="category"
-                        value={formData.category}
-                        onChange={handleChange}
-                        required
-                    >
-                        <option value="">Select Category</option>
-                        <option value="Fertilizer">Fertilizer</option>
-                        <option value="Pesticide">Pesticide</option>
-                        <option value="Seeds">Seeds</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
-
-                <div className="form-group">
-                    <label>Registration Number (Optional)</label>
-
-                    <input
-                        type="text"
-                        name="registrationNumber"
-                        placeholder="Enter registration number"
-                        value={formData.registrationNumber}
-                        onChange={handleChange}
-                    />
-                </div>
-
-                <button
-                    className="verify-btn"
-                    type="submit"
-                >
-                    Verify Product →
-                </button>
-
-            </form>
-
+        <div className="form-group">
+          <label>Product Name</label>
+          <input
+            type="text"
+            name="productName"
+            placeholder="Enter product name"
+            value={formData.productName}
+            onChange={handleChange}
+            required
+          />
         </div>
-    );
+
+        <div className="form-group">
+          <label>Brand / Manufacturer</label>
+          <input
+            type="text"
+            name="brand"
+            placeholder="Enter brand name"
+            value={formData.brand}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Batch / Lot Number</label>
+          <input
+            type="text"
+            name="batchNumber"
+            placeholder="Enter batch number"
+            value={formData.batchNumber}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Product Category</label>
+          <select
+            name="category"
+            value={formData.category}
+            onChange={handleChange}
+            required
+          >
+            <option value="">Select Category</option>
+            <option value="Fertilizer">Fertilizer</option>
+            <option value="Seeds">Seeds</option>
+            <option value="Irrigation">Irrigation</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label>Registration Number (Optional)</label>
+          <input
+            type="text"
+            name="registrationNumber"
+            placeholder="Enter registration number"
+            value={formData.registrationNumber}
+            onChange={handleChange}
+          />
+        </div>
+
+        <button
+          className="verify-btn"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? "Verifying..." : "Verify Product →"}
+        </button>
+
+      </form>
+    </div>
+  );
 }
 
 export default ManualForm;

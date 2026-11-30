@@ -1,0 +1,328 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+
+.fv-register-page {
+  min-height: 100vh;
+  background: #F4F0E5;
+  color: #292C22;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.fv-register-header {
+  padding: 20px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(77, 100, 47, 0.12);
+}
+
+.fv-register-brand {
+  color: #292C22;
+  text-decoration: none;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.fv-register-brand span {
+  color: #4D642F;
+}
+
+.fv-back-login {
+  color: #4D642F;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.fv-register-main {
+  max-width: 760px;
+  margin: auto;
+  padding: 45px 20px 25px;
+}
+
+.fv-register-intro {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.fv-register-tag {
+  color: #4D642F;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.fv-register-intro h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 5vw, 43px);
+  margin: 14px 0;
+  line-height: 1.2;
+}
+
+.fv-register-intro h1 span {
+  color: #4D642F;
+}
+
+.fv-register-intro p {
+  color: #77796C;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.fv-register-card {
+  max-width: 650px;
+  margin: auto;
+  padding: 35px;
+  background: #FFFCF5;
+  border: 1px solid #DEDCCB;
+  border-radius: 17px;
+  box-shadow: 0 12px 35px rgba(53, 71, 34, 0.07);
+}
+
+.fv-register-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.fv-register-heading h2 {
+  color: #354722;
+  font-family: 'Playfair Display', serif;
+  font-size: 29px;
+  margin: 0 0 8px;
+}
+
+.fv-register-heading p {
+  color: #77796C;
+  font-size: 14px;
+}
+
+.fv-register-label,
+.fv-register-field label {
+  display: block;
+  color: #292C22;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+/* ROLE CARDS */
+
+.fv-register-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 12px 0 30px;
+}
+
+.fv-register-roles button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 18px 10px;
+  border: 1.5px solid #DEDCCB;
+  background: #F4F0E5;
+  color: #354722;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.25s;
+}
+
+.fv-register-roles button:hover {
+  border-color: #4D642F;
+}
+
+.fv-register-roles button.active {
+  background: #E9EEDF;
+  border: 2px solid #4D642F;
+}
+
+.fv-register-roles button > span {
+  font-size: 28px;
+}
+
+.fv-register-roles button strong {
+  font-size: 15px;
+}
+
+.fv-register-roles button small {
+  color: #77796C;
+  font-size: 11px;
+}
+
+/* FORM SECTIONS */
+
+.fv-register-section {
+  border-top: 1px solid #E7E3D6;
+  padding-top: 23px;
+  margin-top: 23px;
+}
+
+.fv-register-section h3 {
+  color: #4D642F;
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  margin: 0 0 20px;
+}
+
+.fv-register-field {
+  margin-bottom: 18px;
+}
+
+.fv-register-field input {
+  width: 100%;
+  height: 47px;
+  border: 1px solid #DEDCCB;
+  border-radius: 8px;
+  background: #FFFCF5;
+  color: #292C22;
+  padding: 0 13px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.fv-register-field input:focus {
+  border-color: #4D642F;
+  box-shadow: 0 0 0 3px rgba(77, 100, 47, 0.08);
+}
+
+.fv-register-field input::placeholder {
+  color: #A3A18F;
+}
+
+.fv-register-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+/* TERMS */
+
+.fv-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 24px 0;
+  color: #77796C;
+  font-size: 12px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.fv-terms input {
+  margin-top: 3px;
+  accent-color: #4D642F;
+}
+
+/* FEEDBACK */
+
+.fv-register-error,
+.fv-register-success {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.fv-register-error {
+  color: #A53D2F;
+  background: #FBEAE5;
+}
+
+.fv-register-success {
+  color: #354722;
+  background: #E9EEDF;
+}
+
+/* SUBMIT */
+
+.fv-register-submit {
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 9px;
+  background: #4D642F;
+  color: white;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.fv-register-submit:hover {
+  background: #354722;
+  transform: translateY(-1px);
+}
+
+.fv-register-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.fv-existing-account {
+  margin-top: 25px;
+  text-align: center;
+  color: #77796C;
+  font-size: 13px;
+}
+
+.fv-existing-account a {
+  color: #4D642F;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.fv-register-secure {
+  margin-top: 25px;
+  text-align: center;
+  color: #77796C;
+  font-size: 12px;
+}
+
+.fv-register-footer {
+  text-align: center;
+  margin-top: 30px;
+  padding: 15px;
+  color: #77796C;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .fv-register-header {
+    padding: 17px 5%;
+  }
+
+  .fv-register-brand {
+    font-size: 20px;
+  }
+
+  .fv-register-main {
+    padding: 32px 14px 20px;
+  }
+
+  .fv-register-card {
+    padding: 24px 18px;
+  }
+
+  .fv-register-intro h1 {
+    font-size: 30px;
+  }
+
+  .fv-register-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .fv-register-roles {
+    grid-template-columns: 1fr;
+  }
+}
