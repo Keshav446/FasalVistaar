@@ -1,0 +1,133 @@
+
+.manual-location-selector {
+  width: 100%;
+  max-width: 550px;
+  margin: 25px auto;
+  padding: 28px;
+  background: #fffcf5;
+  border: 1px solid #e6e2d5;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(41, 45, 36, 0.07);
+}
+
+.manual-location-selector h3 {
+  margin: 0 0 10px;
+  color: #3f5126;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.manual-location-selector p {
+  margin: 0 0 22px;
+  color: #6b6d62;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.manual-location-selector select {
+  width: 100%;
+  padding: 13px 15px;
+  margin-bottom: 18px;
+  background-color: #f5f0e4;
+  border: 1px solid #d8d6c8;
+  border-radius: 9px;
+  color: #292d24;
+  font-size: 15px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.manual-location-selector select:focus {
+  border-color: #556b2f;
+  box-shadow: 0 0 0 3px rgba(85, 107, 47, 0.12);
+}
+
+.manual-location-selector button {
+  width: 100%;
+  padding: 13px 18px;
+  background: #556b2f;
+  color: #fffcf5;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.manual-location-selector button:hover:not(:disabled) {
+  background: #3f5126;
+  transform: translateY(-1px);
+}
+
+.manual-location-selector button:disabled {
+  background: #a8b58a;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.manual-location-selector select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .manual-location-selector {
+    width: auto;
+    margin: 20px 15px;
+    padding: 22px;
+  }
+
+  .manual-location-selector h3 {
+    font-size: 19px;
+  }
+}
+.current-location-btn {
+  width: 100%;
+  padding: 13px 18px;
+  margin-bottom: 20px;
+  background: #38734a;
+  color: #fffcf5;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.current-location-btn:hover:not(:disabled) {
+  background: #285b38;
+  transform: translateY(-1px);
+}
+
+.current-location-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.location-error {
+  color: #b5473c !important;
+  font-size: 13px !important;
+  margin-top: -10px !important;
+}
+
+.location-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 5px 0 22px;
+  color: #8b7355;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.location-divider::before,
+.location-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e6e2d5;
+}

@@ -4,10 +4,10 @@ import "./CropKnowledge.css";
 
 function CropKnowledge() {
   const crops = [
-    { name: "Wheat", image: "/images/crops/wheat.jpg" },
-    { name: "Mustard", image: "/images/crops/mustard.jpg" },
-    { name: "Rice", image: "/images/crops/rice.jpg" },
-    { name: "Cotton", image: "/images/crops/cotton.jpg" },
+    { name: "Wheat", image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889026/wheat.jpg" },
+    { name: "Mustard", image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889025/mustard.jxl" },
+    { name: "Rice", image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889026/rice.jpg" },
+    { name: "Cotton", image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795889026/cotton.jpg" },
   ];
 
   return (

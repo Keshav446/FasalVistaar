@@ -1,18 +1,18 @@
 /* Products + Sellers pages. Everything is scoped under .fv so it can't clash with other pages.
    Visual language matches the Hero section (olive/beige, bold tight headings, rounded cards). */
 .fv{--olive:#556B2F;--olive-dark:#3F5126;--sage:#A8B58A;--mint:#E7ECD9;--beige:#F5F0E4;--cream:#FFFCF5;--brown:#8B7355;--text:#292D24;--muted:#6B6D62;--ok:#38734A;--warn:#B7791F;--err:#B5473C;
-  box-sizing:border-box;width:100%;min-height:75vh;color-scheme:light;font-family:inherit;font-size:16px;line-height:1.5;text-align:left;color:var(--text);
-  background:radial-gradient(circle at 5% 5%,rgba(168,181,138,.14),transparent 32%),var(--beige);
-  padding:70px max(5%,calc((100% - 1320px)/2)) 120px}
+  box-sizing:border-box;width:100%;min-height:70vh;color-scheme:light;font-family:inherit;font-size:16px;line-height:1.5;text-align:left;color:var(--text);background:var(--cream)}
 .fv *,.fv *::before,.fv *::after{box-sizing:border-box}
 .fv p{margin:0}.fv .muted{color:var(--muted)}.fv .small{font-size:13px}
 
-/* Page heading (same look as the hero) */
-.fv .page-label{display:inline-flex;align-items:center;gap:9px;color:var(--olive);background:#E7ECD9;padding:10px 16px;border-radius:30px;font-size:11px;font-weight:750;letter-spacing:1.1px;margin-bottom:22px}
+/* Hero band – same look as the Verify Product page */
+.fv-hero{text-align:center;background:var(--beige);padding:64px 20px 56px}
+.fv .page-label{display:inline-flex;align-items:center;gap:9px;color:var(--olive-dark);background:#E5EADB;padding:9px 17px;border-radius:30px;font-size:11px;font-weight:700;letter-spacing:1.1px;margin-bottom:20px}
 .fv .page-label i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.fv h1{font-size:clamp(36px,4.6vw,58px);line-height:1.12;letter-spacing:-2px;font-weight:800;color:var(--text);margin:0 0 16px}
-.fv h1 span{display:block;color:var(--olive)}
-.fv .lead{color:var(--muted);font-size:17px;line-height:1.8;max-width:600px;margin-bottom:34px}
+.fv h1{font-size:clamp(32px,4.2vw,46px);line-height:1.15;letter-spacing:-1.5px;font-weight:800;color:var(--text);margin:0 0 14px}
+.fv h1 span{color:var(--olive)}
+.fv .lead{color:var(--muted);font-size:16px;line-height:1.8;max-width:680px;margin:0 auto}
+.fv-body{width:92%;max-width:1320px;margin:56px auto 0;padding-bottom:120px}
 .fv h2{font-size:24px;letter-spacing:-.5px;font-weight:750;color:var(--olive-dark);margin:0}
 .fv h3{font-size:17px;line-height:1.3;font-weight:750;color:var(--text);margin:0}
 
@@ -52,7 +52,7 @@
 .fv .card-actions .check{justify-content:center;min-height:46px;padding:0 14px;border:1px solid var(--sage);border-radius:10px;background:#fff;font-size:14px;transition:.2s}
 .fv .card-actions .check:hover{background:var(--mint)}
 .fv .btn:focus-visible,.fv .link:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
-.fv .back{margin-bottom:26px}
+.fv .back{display:flex;width:fit-content;margin-bottom:26px}
 
 /* Comparison */
 .fv .compare{scroll-margin-top:100px;background:var(--cream);border:1px solid rgba(85,107,47,.18);border-radius:22px;padding:26px;margin:0 0 34px;box-shadow:0 15px 40px rgba(41,45,36,.1)}
@@ -74,7 +74,8 @@
 .fv .plain{padding-left:20px;line-height:2}
 
 @media(max-width:768px){
-  .fv{padding:45px 6% 120px}
+  .fv-hero{padding:46px 16px 40px}
+  .fv-body{margin-top:36px}
   .fv .lead{font-size:15px}
   .fv .compare{padding:18px}
   .fv .compare-bar{width:calc(100% - 32px);justify-content:space-between}
@@ -100,3 +101,52 @@
 .fv .seller-list li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid rgba(168,181,138,.45)}
 .fv .seller-list li:last-child{border-bottom:0;padding-bottom:0}
 @media(max-width:900px){.fv .details-layout{grid-template-columns:1fr}.fv .buy-box{position:static}}
+
+/* Nutrient chips on cards */
+.fv .npk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.fv .npk-item{background:var(--mint);color:var(--olive-dark);font-size:12.5px;padding:5px 10px;border-radius:30px}
+.fv .npk-item b{font-weight:750}
+
+/* Seller profile */
+.fv .stock-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.fv .stock-item{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 18px;background:#fff;border:1px solid rgba(85,107,47,.14);border-radius:14px;transition:.25s}
+.fv .stock-item:hover{border-color:var(--olive);box-shadow:0 8px 24px rgba(41,45,36,.09)}
+.fv .stock-price{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;flex-shrink:0}
+.fv .stock-price strong{font-size:20px;letter-spacing:-.5px;color:var(--olive-dark)}
+.fv .stock-price .badge{margin-left:0}
+.fv .info-list{margin:14px 0 0;display:grid;gap:12px}
+.fv .info-list div{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(168,181,138,.45)}
+.fv .info-list div:last-child{border-bottom:0;padding-bottom:0}
+.fv .info-list dt{color:var(--muted);font-size:14px}
+.fv .info-list dd{margin:0;font-weight:650;font-size:14px;text-align:right}
+@media(max-width:480px){.fv .stock-item{flex-direction:column}.fv .stock-price{align-items:flex-start;text-align:left}}
+
+/* Loading, status badges, banners */
+.fv .spinner{display:block;width:30px;height:30px;margin:0 auto 12px;border:3px solid var(--mint);border-top-color:var(--olive);border-radius:50%;animation:fv-spin .8s linear infinite}
+@keyframes fv-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fv .spinner{animation:none}}
+.fv .badge-off{background:#E8E6DF;color:var(--muted)}
+.fv .stock-off{opacity:.65}
+.fv .banner{padding:12px 16px;border-radius:12px;margin-bottom:18px;font-size:14px;font-weight:600}
+.fv .banner-ok{background:#DCE7D1;color:var(--ok)}
+.fv .banner-err{background:#F5DEDA;color:var(--err)}
+.fv .banner-warn{background:#F6EBD3;color:var(--warn)}
+
+/* Seller dashboard */
+.fv .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:24px}
+.fv .stat{background:var(--cream);border:1px solid rgba(85,107,47,.12);border-radius:16px;padding:18px 20px;box-shadow:0 8px 28px rgba(41,45,36,.06)}
+.fv .stat strong{display:block;font-size:30px;font-weight:800;letter-spacing:-1px;color:var(--olive-dark)}
+.fv .stat span{color:var(--muted);font-size:13px}
+.fv .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:start;margin-top:14px}
+.fv .field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--olive-dark)}
+.fv .field .input{font-weight:400}
+.fv .field-error{color:var(--err);font-size:12.5px;font-weight:600}
+.fv .inline-fields{display:flex;flex-wrap:wrap;gap:10px}
+.fv .inline-fields .input{flex:1 1 130px}
+.fv .form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fv .add-form{align-items:end}
+.fv .input-sm{height:42px;min-width:90px;max-width:140px}
+.fv .dash-table{min-width:680px}
+.fv .dash-table th,.fv .dash-table td{vertical-align:middle}
+.fv .row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.fv .row-actions .btn{min-height:40px;padding:0 14px}
