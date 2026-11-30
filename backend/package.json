@@ -16,7 +16,8 @@
     "seed:rajasthan-maize": "node seedRajasthanMaize.js",
     "seed:rajasthan-rice": "node seedRajasthanRice.js",
     "seed:rajasthan-cotton": "node seedRajasthanCotton.js",
-    "seed:rajasthan-sugarcane": "node seedRajasthanSugarcane.js"
+    "seed:rajasthan-sugarcane": "node seedRajasthanSugarcane.js",
+    "create:admin": "node scripts/createAdmin.js"
   },
   "keywords": [],
   "author": "",

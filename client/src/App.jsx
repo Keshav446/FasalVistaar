@@ -14,6 +14,8 @@ import SellerDashboard from "./dashboards/seller/sellerDashboard";
 import CropDetails from "./features/knowledge/CropDetails";
 import Chatbot from "./features/chatbot/Chatbot";
 import CustomCompare from "./features/products/CustomCompare";
+import AdminLogin from "./features/Authentication/AdminLogin";
+import AdminDashboard from "./dashboards/admin/AdminDashboard";
 
 import { LocationProvider } from "./context/LocationContext";
 import { AuthProvider } from "./context/AuthContext";
@@ -49,6 +51,8 @@ function App() {
             <Route path="/knowledge/:slug" element={<CropDetails />} />
 
             <Route path="/ask-expert" element={<Chatbot />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminDashboard />} />
           </Routes>
         </LocationProvider>
       </AuthProvider>
