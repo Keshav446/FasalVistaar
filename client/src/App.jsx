@@ -11,6 +11,7 @@ import SellerDashboard from "./dashboards/seller/sellerDashboard";
 import LocationTest from "./features/knowledge/LocationTest";
 import CropDetails from "./features/knowledge/CropDetails";
 import { LocationProvider } from "./context/LocationContext";
+import Chatbot from "./features/chatbot/Chatbot";
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
           <Route path="/sellers" element={<Sellers />} />
           <Route path="/knowledge" element={<Knowledge />} />
           <Route path="/knowledge/:slug" element={<CropDetails />} />
+          <Route path="/ask-expert" element={<Chatbot/>} />
         </Routes>
       </LocationProvider>
     </BrowserRouter>

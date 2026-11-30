@@ -17,6 +17,7 @@ const app = express();
 const cropRoutes = require("./routes/cropRoutes");
 const locationRoutes = require("./routes/locationRoutes");
 const regionRoutes = require("./routes/regionRoutes");
+const chatbotRoutes = require("./routes/chatbotRoutes");
 
 // Middlewares
 app.use(helmet());
@@ -35,6 +36,8 @@ app.use("/api", apiLimiter);
 app.use("/api/crops", cropRoutes);
 
 app.use("/api/location", locationRoutes);
+
+app.use("/api/chatbot", chatbotRoutes);
 
 app.use("/api/regions", regionRoutes);
 

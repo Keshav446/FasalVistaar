@@ -6,17 +6,17 @@ function CompareProducts() {
     {
       name: "Fertilizers & Seeds",
       description: "Compare crop nutrients, seed varieties and prices.",
-      image: "/images/compare/fertilizers-seeds.jpg",
+      image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795901084/fertilizer.png",
     },
     {
       name: "Pesticides",
       description: "Explore product details and alternatives.",
-      image: "/images/compare/pesticides.jpg",
+      image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795901005/pesticides.jpg",
     },
     {
       name: "Pipes & Irrigation",
       description: "Compare irrigation pipes, equipment and products.",
-      image: "/images/compare/irrigation.jpg",
+      image: "https://res.cloudinary.com/yamd18m3/image/upload/v1795900925/pipe_irrigation.jpg",
     },
   ];
 
