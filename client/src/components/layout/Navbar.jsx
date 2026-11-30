@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -38,20 +37,20 @@ function Navbar() {
   };
 
   const getInitials = (name = "") => {
-    return name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join("") || "U";
+    return (
+      name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase())
+        .join("") || "U"
+    );
   };
 
   const profileContent = (
     <div className="profile-dropdown">
       <div className="profile-dropdown-info">
-        <div className="profile-avatar-large">
-          {getInitials(user?.name)}
-        </div>
+        <div className="profile-avatar-large">{getInitials(user?.name)}</div>
 
         <div className="profile-user-details">
           <strong>{user?.name}</strong>
@@ -61,6 +60,10 @@ function Navbar() {
       </div>
 
       <div className="profile-divider" />
+
+      <Link to="/profile" className="profile-dropdown-link" onClick={closeMenu}>
+        <span>👤</span> My Profile
+      </Link>
 
       {user?.role === "seller" && (
         <Link
@@ -87,7 +90,6 @@ function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-container">
-
         {/* Logo */}
         <Link to="/" className="navbar-logo" onClick={closeMenu}>
           <div className="logo-icon">🌱</div>
@@ -116,10 +118,13 @@ function Navbar() {
 
           {/* Mobile Authentication */}
           <div className="mobile-auth">
-            {!loading && (
-              user ? (
+            {!loading &&
+              (user ? (
                 <div className="mobile-profile-section">
                   <div className="mobile-profile-summary">
+                    <Link to="/profile" onClick={closeMenu}>
+                      👤 My Profile
+                    </Link>
                     <div className="profile-avatar">
                       {getInitials(user.name)}
                     </div>
@@ -131,10 +136,7 @@ function Navbar() {
                   </div>
 
                   {user.role === "seller" && (
-                    <Link
-                      to="/seller-dashboard"
-                      onClick={closeMenu}
-                    >
+                    <Link to="/seller-dashboard" onClick={closeMenu}>
                       Seller Dashboard
                     </Link>
                   )}
@@ -161,15 +163,14 @@ function Navbar() {
                     Get Started
                   </Link>
                 </>
-              )
-            )}
+              ))}
           </div>
         </nav>
 
         {/* Desktop Authentication */}
         <div className="nav-actions">
-          {!loading && (
-            user ? (
+          {!loading &&
+            (user ? (
               <div className="profile-menu">
                 <button
                   type="button"
@@ -177,13 +178,9 @@ function Navbar() {
                   onClick={() => setProfileOpen(!profileOpen)}
                   aria-expanded={profileOpen}
                 >
-                  <div className="profile-avatar">
-                    {getInitials(user.name)}
-                  </div>
+                  <div className="profile-avatar">{getInitials(user.name)}</div>
 
-                  <span className="profile-trigger-name">
-                    {user.name}
-                  </span>
+                  <span className="profile-trigger-name">{user.name}</span>
 
                   <span className="profile-chevron">
                     {profileOpen ? "▲" : "▼"}
@@ -202,8 +199,7 @@ function Navbar() {
                   Get Started
                 </Link>
               </>
-            )
-          )}
+            ))}
         </div>
 
         {/* Mobile Menu Button */}
@@ -215,7 +211,6 @@ function Navbar() {
         >
           {menuOpen ? "✕" : "☰"}
         </button>
-
       </div>
     </header>
   );
