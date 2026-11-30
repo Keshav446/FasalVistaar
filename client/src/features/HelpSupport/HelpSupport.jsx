@@ -5,7 +5,7 @@ import "./HelpSupport.css";
 import Footer from "../../components/layout/Footer";
 import Navbar from "../../components/layout/Navbar";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 function HelpSupport() {
     const [activeFAQ, setActiveFAQ] = useState(null);

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 function ImageUpload({ onVerify }) {
   const [image, setImage] = useState(null);
@@ -113,7 +114,7 @@ function ImageUpload({ onVerify }) {
         stopCamera();
       },
       "image/jpeg",
-      0.9,
+      0.9
     );
   };
 
@@ -130,32 +131,51 @@ function ImageUpload({ onVerify }) {
     try {
       setLoading(true);
 
-      const response = await fetch(`${API_BASE_URL}/api/verification/image`, {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/api/verification/image`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
-      const data = await response.json();
+      // Read response safely
+      const responseText = await response.text();
 
+      let data;
+
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch (parseError) {
+        console.error("Invalid JSON Response:", responseText);
+        throw new Error("Server returned an invalid response.");
+      }
+
+      // Check API response
       if (!response.ok || !data.success) {
-        throw new Error(data.message || "Image verification failed.");
+        throw new Error(
+          data.message || "Image verification failed."
+        );
       }
 
       const details = data.productDetails || {};
 
+      // Send extracted details to parent component
       onVerify({
         productName: details.productName || "",
         brand: details.brand || "",
         batchNumber: details.batchNumber || "",
         category: details.category || "",
-        extractedText: data.extractedText,
+        extractedText: data.extractedText || "",
         method: "Image Upload",
         status: "pending",
         detailsConfirmed: false,
       });
+
     } catch (error) {
       console.error("Image Verification Error:", error);
       alert(error.message || "Unable to process image.");
+
     } finally {
       setLoading(false);
     }
@@ -163,6 +183,7 @@ function ImageUpload({ onVerify }) {
 
   return (
     <div className="verify-card">
+
       <div className="card-top">
         <div className="card-icon">▧</div>
         <span className="card-number">03</span>
@@ -178,6 +199,7 @@ function ImageUpload({ onVerify }) {
       {/* Camera preview */}
       {stream && (
         <div className="camera-container">
+
           <video
             ref={videoRef}
             autoPlay
@@ -192,6 +214,7 @@ function ImageUpload({ onVerify }) {
           <button type="button" onClick={stopCamera}>
             Close Camera
           </button>
+
         </div>
       )}
 
@@ -200,6 +223,7 @@ function ImageUpload({ onVerify }) {
       {/* Image upload */}
       {!stream && (
         <label htmlFor="product-image" className="upload-box">
+
           {preview ? (
             <img
               src={preview}
@@ -214,9 +238,13 @@ function ImageUpload({ onVerify }) {
             </>
           )}
 
-          <span className="browse-btn">Choose Image</span>
+          <span className="browse-btn">
+            Choose Image
+          </span>
 
-          <span className="file-note">JPG, JPEG, PNG (Max 5 MB)</span>
+          <span className="file-note">
+            JPG, JPEG, PNG (Max 5 MB)
+          </span>
 
           <input
             type="file"
@@ -225,12 +253,17 @@ function ImageUpload({ onVerify }) {
             onChange={handleImageChange}
             hidden
           />
+
         </label>
       )}
 
       {/* Camera button */}
       {!stream && (
-        <button type="button" className="verify-btn" onClick={startCamera}>
+        <button
+          type="button"
+          className="verify-btn"
+          onClick={startCamera}
+        >
           Open Camera
         </button>
       )}
@@ -238,11 +271,16 @@ function ImageUpload({ onVerify }) {
       {/* Selected image information */}
       {image && (
         <div className="selected-file">
+
           <span>{image.name}</span>
 
-          <button type="button" onClick={() => setImage(null)}>
+          <button
+            type="button"
+            onClick={() => setImage(null)}
+          >
             Remove
           </button>
+
         </div>
       )}
 
@@ -253,8 +291,11 @@ function ImageUpload({ onVerify }) {
         onClick={handleImageVerify}
         disabled={!image || loading}
       >
-        {loading ? "Processing Image..." : "Verify Product Image →"}
+        {loading
+          ? "Processing Image..."
+          : "Verify Product Image →"}
       </button>
+
     </div>
   );
 }

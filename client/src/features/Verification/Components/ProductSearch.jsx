@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 
@@ -10,42 +9,37 @@ function ProductSearch({ onVerify }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Keep the latest verification function
   useEffect(() => {
     onVerifyRef.current = onVerify;
   }, [onVerify]);
 
-  // Start and manage QR scanner
   useEffect(() => {
     if (!scanning) return;
 
     let cancelled = false;
     let scanHandled = false;
-    let cleanupPromise = null;
 
     const scanner = new Html5Qrcode("qr-reader");
     scannerRef.current = scanner;
 
-    const cleanupScanner = () => {
-      if (cleanupPromise) return cleanupPromise;
-
-      cleanupPromise = (async () => {
-        try {
-          if (scanner.isScanning) {
-            await scanner.stop();
-          }
-
-          await scanner.clear();
-        } catch (err) {
-          console.error("Scanner cleanup error:", err);
+    const cleanupScanner = async () => {
+      try {
+        if (scanner.isScanning) {
+          await scanner.stop();
         }
+      } catch (err) {
+        console.error("Scanner stop error:", err);
+      }
 
-        if (scannerRef.current === scanner) {
-          scannerRef.current = null;
-        }
-      })();
+      try {
+        await scanner.clear();
+      } catch (err) {
+        console.error("Scanner clear error:", err);
+      }
 
-      return cleanupPromise;
+      if (scannerRef.current === scanner) {
+        scannerRef.current = null;
+      }
     };
 
     const startScanner = async () => {
@@ -54,16 +48,15 @@ function ProductSearch({ onVerify }) {
           { facingMode: "environment" },
           {
             fps: 10,
-            qrbox: { width: 230, height: 230 }
+            qrbox: { width: 230, height: 230 },
           },
           async (decodedText) => {
             if (cancelled || scanHandled) return;
 
             scanHandled = true;
             setLoading(true);
-
-            // Stop camera after successful scan
             setScanning(false);
+
             await cleanupScanner();
 
             try {
@@ -77,19 +70,24 @@ function ProductSearch({ onVerify }) {
 
               await onVerifyRef.current({
                 qrCodeId: decodedText.trim(),
-                method: "QR Scan"
+                method: "QR Scan",
               });
             } catch (err) {
               console.error("QR Verification Error:", err);
-              setError(
-                err.message || "QR verification failed."
-              );
+
+              if (!cancelled) {
+                setError(
+                  err.message || "QR verification failed."
+                );
+              }
             } finally {
-              setLoading(false);
+              if (!cancelled) {
+                setLoading(false);
+              }
             }
           },
           () => {
-            // Ignore continuous QR decoding errors
+            // Ignore continuous frame decoding errors
           }
         );
 
@@ -97,11 +95,11 @@ function ProductSearch({ onVerify }) {
           await cleanupScanner();
         }
       } catch (err) {
-        console.error("QR Scanner Error:", err);
+        console.error("QR Scanner Start Error:", err);
 
         if (!cancelled) {
           setError(
-            "Unable to access camera. Please check camera permission and try again."
+            "Unable to access camera. Please allow camera permission and try again."
           );
           setScanning(false);
         }

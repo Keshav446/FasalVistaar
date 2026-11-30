@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 
 import ProductSearch from "./Components/ProductSearch";
@@ -15,7 +14,7 @@ function VerifyProduct() {
   const handleVerify = async (details) => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/verification/manual`,
+        `${import.meta.env.VITE_API_URL}/api/verification/manual`,
         {
           method: "POST",
           headers: {
@@ -31,7 +30,15 @@ function VerifyProduct() {
         }
       );
 
-      const data = await response.json();
+      const responseText = await response.text();
+
+      let data;
+
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        throw new Error("Server returned an invalid response.");
+      }
 
       if (!response.ok || !data.success) {
         throw new Error(data.message || "Manual verification failed.");
@@ -41,7 +48,6 @@ function VerifyProduct() {
         ...data.verification,
         detailsConfirmed: true,
       });
-
     } catch (error) {
       console.error("Manual Verification Error:", error);
       alert(error.message || "Unable to verify product.");
@@ -52,7 +58,7 @@ function VerifyProduct() {
   const handleQRVerify = async (details) => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/verification/qr`,
+        `${import.meta.env.VITE_API_URL}/api/verification/qr`,
         {
           method: "POST",
           headers: {
@@ -64,17 +70,33 @@ function VerifyProduct() {
         }
       );
 
-      const data = await response.json();
+      const responseText = await response.text();
+
+      console.log("QR API Response:", responseText);
+      console.log("QR API Status:", response.status);
+
+      let data;
+
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch (parseError) {
+        console.error("QR Invalid JSON:", responseText);
+
+        throw new Error(
+          "Server returned an invalid response. Check your QR backend controller."
+        );
+      }
 
       if (!response.ok || !data.success) {
-        throw new Error(data.message || "QR verification failed.");
+        throw new Error(
+          data.message || "QR verification failed."
+        );
       }
 
       setResult({
         ...data.verification,
         detailsConfirmed: true,
       });
-
     } catch (error) {
       console.error("QR Verification Error:", error);
       alert(error.message || "Unable to verify QR code.");
@@ -83,7 +105,6 @@ function VerifyProduct() {
   };
 
   // IMAGE OCR EXTRACTION
-  // This only opens the Review Product Details section.
   const handleImageExtracted = (details) => {
     console.log("OCR EXTRACTED DETAILS:", details);
 
@@ -98,7 +119,7 @@ function VerifyProduct() {
   const handleConfirmDetails = async (details) => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/verification/image/verify`,
+        `${import.meta.env.VITE_API_URL}/api/verification/image/verify`,
         {
           method: "POST",
           headers: {
@@ -114,7 +135,15 @@ function VerifyProduct() {
         }
       );
 
-      const data = await response.json();
+      const responseText = await response.text();
+
+      let data;
+
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        throw new Error("Server returned an invalid response.");
+      }
 
       if (!response.ok || !data.success) {
         throw new Error(data.message || "Product verification failed.");
@@ -134,7 +163,6 @@ function VerifyProduct() {
       }));
 
       return verification;
-
     } catch (error) {
       console.error("Image Verification Error:", error);
       throw error;
@@ -179,7 +207,7 @@ function VerifyProduct() {
           {/* Manual Verification */}
           <ManualForm onVerify={handleVerify} />
 
-          {/* IMAGE OCR - IMPORTANT: SEPARATE HANDLER */}
+          {/* IMAGE OCR */}
           <ImageUpload onVerify={handleImageExtracted} />
 
         </div>
