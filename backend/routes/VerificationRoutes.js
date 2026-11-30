@@ -1,34 +1,45 @@
+
 const express = require("express");
 const router = express.Router();
 
-const { manualVerification } = require("../controller/Verificationcontroller");
+const {
+  manualVerification,
+  verifyQRProduct
+} = require("../controller/Verificationcontroller");
+
+const {
+  extractProductText,
+  verifyImageProduct
+} = require("../controller/ImageVerificationController");
 
 const {
   uploadProductImage
 } = require("../Middleware/UploadMiddleware");
 
-// Manual verification API
+console.log("VerificationRoutes loaded successfully");
+
+// Manual Product Verification API
 router.post("/manual", manualVerification);
 
-// Image upload API
-router.post("/image", uploadProductImage, (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({
-      success: false,
-      message: "Please upload a product image.",
-    });
-  }
+// QR Code Product Verification API
+router.post("/qr", verifyQRProduct);
 
-  return res.status(200).json({
-    success: true,
-    message: "Product image uploaded successfully.",
-    image: {
-      filename: req.file.filename,
-      path: `/Uploads/${req.file.filename}`,
-      mimetype: req.file.mimetype,
-      size: req.file.size,
-    },
-  });
-});
+// Image OCR Extraction API
+router.post(
+  "/image",
+  (req, res, next) => {
+    console.log("Image upload request received");
+    next();
+  },
+  uploadProductImage,
+  (req, res, next) => {
+    console.log("Image upload middleware completed");
+    next();
+  },
+  extractProductText
+);
+
+// Confirmed Image Product Verification API
+router.post("/image/verify", verifyImageProduct);
 
 module.exports = router;

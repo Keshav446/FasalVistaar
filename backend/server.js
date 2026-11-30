@@ -6,6 +6,8 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const connectDB = require("./config/db");
+const verificationRoutes = require("./routes/VerificationRoutes");
+const supportRoutes = require("./routes/SupportRoutes");
 const verificationRoutes = require("./Routes/VerificationRoutes");
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
@@ -27,7 +29,16 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+// Request Logger
+app.use((req, res, next) => {
+  console.log("Request received:", req.method, req.originalUrl);
+  next();
+});
+
 app.use("/api/verification", verificationRoutes);
+
+app.use("/api/support", supportRoutes);
 app.use(express.json({ limit: "100kb" }));
 
 // Rate limit every /api request (returns HTTP 429 when exceeded)
