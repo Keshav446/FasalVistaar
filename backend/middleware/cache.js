@@ -16,7 +16,9 @@ const cacheResponse = (ttl = 60) => (req, res, next) => {
   res.set("X-Cache", "MISS");
   const send = res.json.bind(res);
   res.json = (body) => {
-    if (res.statusCode === 200) cache.set(key, body, ttl);
+    // Store plain JSON, never a live Mongoose document (cloning one breaks it:
+    // "Cannot read properties of undefined (reading '_defaultToObjectOptions')").
+    if (res.statusCode === 200) cache.set(key, JSON.parse(JSON.stringify(body)), ttl);
     return send(body);
   };
   next();

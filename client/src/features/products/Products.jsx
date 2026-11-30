@@ -5,12 +5,14 @@ import Notice from "../../components/common/Notice";
 import ProductFilters from "./components/ProductFilters";
 import ProductComparison from "./components/ProductComparison";
 import Sellers from "../sellers/Sellers";
+import { Link } from "react-router-dom";
 import { getProducts } from "../../services/productService";
+import { groupOf } from "../../data/categories";
 
 const MAX_COMPARE = 4;
 
 export default function Products() {
-  const [filters, setFilters] = useState({ q: "", crop: "", category: "", budget: "", verifiedOnly: false });
+  const [filters, setFilters] = useState({ q: "", crop: "", category: "", type: "", budget: "", verifiedOnly: false });
   const [state, setState] = useState({ loading: true, error: "", items: [] });
   const [retry, setRetry] = useState(0);
   const [compareList, setCompareList] = useState([]); // full product objects, so they survive filter changes
@@ -27,6 +29,7 @@ export default function Products() {
         search: filters.q.trim(),
         crop: filters.crop,
         category: filters.category,
+        type: filters.type,
         maxPrice: filters.budget,
         verifiedOnly: filters.verifiedOnly ? "true" : "",
         limit: 50,
@@ -42,7 +45,10 @@ export default function Products() {
       if (list.some((p) => p.id === id)) return list.filter((p) => p.id !== id);
       if (list.length >= MAX_COMPARE) return list;
       const product = state.items.find((p) => p.id === id);
-      return product ? [...list, product] : list;
+      if (!product) return list;
+      // Only like-for-like: a drip kit can only be compared with another drip kit, seeds with seeds, ...
+      if (list.length > 0 && groupOf(list[0]) !== groupOf(product)) return list;
+      return [...list, product];
     });
 
   const openCompare = () => {
@@ -53,6 +59,11 @@ export default function Products() {
   if (shopFor) return <Sellers product={shopFor} onBack={() => setShopFor(null)} />;
 
   const compareIds = compareList.map((p) => p.id);
+  const compareGroup = compareList[0] ? groupOf(compareList[0]) : null;
+  const whyDisabled = (p) =>
+    compareIds.length >= MAX_COMPARE ? `You can compare up to ${MAX_COMPARE} products`
+      : compareGroup && groupOf(p) !== compareGroup ? `You can only compare ${compareGroup} products with each other`
+      : "";
   const scores = Object.fromEntries(compareList.map((p) => [p.id, p.matchScore]));
 
   return (
@@ -62,7 +73,18 @@ export default function Products() {
       accent="Product for Your Crop"
       lead={`Pick your crop and budget, then tick “Compare” on up to ${MAX_COMPARE} products to see them side by side.`}
     >
+      <div className="toolbar">
+        <Link className="btn btn-ghost" to="/compare-custom">Compare your own two products</Link>
+      </div>
+
       <ProductFilters filters={filters} setFilters={setFilters} />
+
+      {compareGroup && (
+        <p className="compare-hint" role="status">
+          Comparing <strong>{compareGroup}</strong> products. Products from other categories are turned off, because
+          they cannot be compared fairly.
+        </p>
+      )}
 
       <div ref={compareRef}>
         {showCompare && compareList.length >= 2 && (
@@ -84,7 +106,8 @@ export default function Products() {
               product={p}
               score={p.matchScore}
               selected={compareIds.includes(p.id)}
-              disableCompare={compareIds.length >= MAX_COMPARE}
+              disableCompare={whyDisabled(p) !== ""}
+              disabledReason={whyDisabled(p)}
               onToggleCompare={toggle}
               onOpen={setShopFor}
             />
@@ -94,7 +117,7 @@ export default function Products() {
 
       {compareIds.length > 0 && (
         <div className="compare-bar">
-          <span>{compareIds.length} of {MAX_COMPARE} selected</span>
+          <span>{compareIds.length} of {MAX_COMPARE} selected{compareGroup && ` · ${compareGroup}`}</span>
           <button className="btn" disabled={compareIds.length < 2} onClick={openCompare}>
             {compareIds.length < 2 ? "Select one more" : "Compare now"}
           </button>

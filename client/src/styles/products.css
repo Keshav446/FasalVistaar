@@ -150,3 +150,29 @@
 .fv .dash-table th,.fv .dash-table td{vertical-align:middle}
 .fv .row-actions{display:flex;gap:8px;flex-wrap:wrap}
 .fv .row-actions .btn{min-height:40px;padding:0 14px}
+
+/* Toolbar, same-category hint */
+.fv .toolbar{display:flex;justify-content:flex-end;margin-bottom:14px}
+.fv .compare-hint{background:var(--mint);color:var(--olive-dark);border-radius:12px;padding:12px 16px;margin:-14px 0 24px;font-size:14px}
+
+/* Compare your own products */
+.fv .custom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.fv .custom-panel .form-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.fv .upload{margin:14px 0 8px;display:grid;gap:8px}
+.fv .upload-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:130px;padding:18px;border:2px dashed var(--sage);border-radius:14px;background:#fff;cursor:pointer;color:var(--olive-dark);font-size:14px;transition:.2s}
+.fv .upload-drop:hover,.fv .upload-drop:focus-within{border-color:var(--olive);background:var(--mint)}
+.fv .upload-drop input{position:absolute;opacity:0;width:1px;height:1px}
+.fv .upload-preview{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fv .upload-preview img{width:130px;height:130px;object-fit:cover;border-radius:14px;border:1px solid var(--sage)}
+.fv .extra-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+.fv .extra-row .btn{min-height:50px;padding:0 14px}
+.fv .compare-photo{display:block;width:96px;height:96px;object-fit:cover;border-radius:12px;margin-bottom:8px;border:1px solid var(--sage)}
+@media(max-width:900px){.fv .custom-grid{grid-template-columns:1fr}}
+
+/* Map */
+.fv .map-box{margin-top:14px;border:1px solid rgba(85,107,47,.18);border-radius:14px;overflow:hidden;background:#fff}
+.fv .map-box iframe{display:block;width:100%;border:0}
+.fv .map-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;font-size:13px;font-weight:650}
+.fv .map-links a{color:var(--olive-dark)}
+.fv .map-msg{font-size:13px;font-weight:600}
+.fv .map-msg.ok{color:var(--ok)}.fv .map-msg.err{color:var(--err)}.fv .map-msg.info{color:var(--muted)}

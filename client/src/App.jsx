@@ -12,6 +12,8 @@ import LocationTest from "./features/knowledge/LocationTest";
 import CropDetails from "./features/knowledge/CropDetails";
 import { LocationProvider } from "./context/LocationContext";
 import Chatbot from "./features/chatbot/Chatbot";
+import CustomCompare from "./features/products/CustomCompare";
+
 
 function App() {
   return (
@@ -35,12 +37,12 @@ function App() {
         <Route path = "/knowledge" element ={ <Knowledge/>} />
         <Route path="/compare-products/:id" element={<ProductDetails />} />
         <Route path="/seller-dashboard" element={<SellerDashboard />} />
-      </Routes>
           <Route path="/compare-products" element={<Products />} />
           <Route path="/sellers" element={<Sellers />} />
           <Route path="/knowledge" element={<Knowledge />} />
           <Route path="/knowledge/:slug" element={<CropDetails />} />
           <Route path="/ask-expert" element={<Chatbot/>} />
+          <Route path="/compare-custom" element={<CustomCompare />} />
         </Routes>
       </LocationProvider>
     </BrowserRouter>

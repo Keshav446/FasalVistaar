@@ -4,6 +4,8 @@ import PageShell from "../../components/layout/PageShell";
 import Notice from "../../components/common/Notice";
 import { getProducts } from "../../services/productService";
 import { getMySeller, createSeller, updateSeller, saveStock, removeStock } from "../../services/sellerService";
+import MapEmbed from "../../components/common/MapEmbed";
+import { findAddress, addressFromCoords } from "../../utils/geocode";
 import { rupees } from "../../utils/scoring";
 
 const LOW_STOCK = 10; // same limit the user side uses for "Only N left"
@@ -17,19 +19,63 @@ function ShopForm({ initial, submitLabel, busy, onSubmit, onCancel }) {
     name: initial?.name || "",
     area: initial?.area || "",
     phone: initial?.phone || "",
-    lat: initial?.location?.lat ?? "",
-    lng: initial?.location?.lng ?? "",
+    address: initial?.address || "",
   });
+  // The exact position is kept in the background only, to work out the distance for farmers. It is never shown.
+  const [coords, setCoords] = useState(initial?.location?.lat != null ? { lat: initial.location.lat, lng: initial.location.lng } : null);
+  const [mapQuery, setMapQuery] = useState(initial?.address || "");
+  const [mapMsg, setMapMsg] = useState(null); // { type: "ok" | "err" | "info", text }
+  const [mapBusy, setMapBusy] = useState(false);
   const [errors, setErrors] = useState({});
-  const [geoMsg, setGeoMsg] = useState("");
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const locate = () => {
-    if (!navigator.geolocation) return setGeoMsg("Your browser does not support location.");
-    setGeoMsg("Finding your location…");
+  // Typed address -> pin on the map
+  const findOnMap = async () => {
+    const text = form.address.trim();
+    if (text.length < 5) return setMapMsg({ type: "err", text: "Type your shop address first (street or village, town, district, pincode)." });
+    setMapBusy(true);
+    setMapMsg({ type: "info", text: "Searching the map…" });
+    try {
+      const hit = await findAddress(text);
+      setMapQuery(text);
+      if (hit) {
+        setCoords({ lat: hit.lat, lng: hit.lng });
+        setMapMsg({ type: "ok", text: "Found it. Check that the pin is at your shop." });
+      } else {
+        setCoords(null);
+        setMapMsg({ type: "err", text: "We could not find this exact address. Add more detail, such as village, tehsil, district and pincode." });
+      }
+    } catch (e) {
+      setMapMsg({ type: "err", text: e.message });
+    } finally {
+      setMapBusy(false);
+    }
+  };
+
+  // Phone location -> address + pin
+  const useCurrent = () => {
+    if (!navigator.geolocation) return setMapMsg({ type: "err", text: "Your browser does not support location. Type your address instead." });
+    setMapBusy(true);
+    setMapMsg({ type: "info", text: "Finding your location…" });
     navigator.geolocation.getCurrentPosition(
-      (p) => { setForm((f) => ({ ...f, lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5) })); setGeoMsg("Location added."); },
-      () => setGeoMsg("Could not get location. Allow access and try again.")
+      async (pos) => {
+        const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setCoords(c);
+        try {
+          const place = await addressFromCoords(c.lat, c.lng);
+          setForm((f) => ({ ...f, address: place.label, area: f.area || place.area }));
+          setMapQuery(place.label);
+          setMapMsg({ type: "ok", text: "Address added. Check that the pin is at your shop." });
+        } catch {
+          setMapQuery(`${c.lat},${c.lng}`);
+          setMapMsg({ type: "info", text: "Location added. Please type your address too so farmers can recognise it." });
+        }
+        setMapBusy(false);
+      },
+      () => {
+        setMapBusy(false);
+        setMapMsg({ type: "err", text: "Could not get your location. Allow location access, or type your address." });
+      }
     );
   };
 
@@ -39,13 +85,12 @@ function ShopForm({ initial, submitLabel, busy, onSubmit, onCancel }) {
     if (form.name.trim().length < 2) err.name = "Enter the shop name";
     if (form.area.trim().length < 2) err.area = "Enter the area / town";
     if (!PHONE_RE.test(form.phone.trim())) err.phone = "Enter a valid phone number (8–15 digits)";
-    const hasLat = form.lat !== "", hasLng = form.lng !== "";
-    if (hasLat !== hasLng) err.lat = "Add both latitude and longitude, or leave both empty";
+    if (form.address.trim().length < 5) err.address = "Enter your shop address so farmers can find you on the map";
     setErrors(err);
     if (Object.keys(err).length) return;
 
-    const payload = { name: form.name.trim(), area: form.area.trim(), phone: form.phone.trim() };
-    if (hasLat && hasLng) payload.location = { lat: Number(form.lat), lng: Number(form.lng) };
+    const payload = { name: form.name.trim(), area: form.area.trim(), phone: form.phone.trim(), address: form.address.trim() };
+    if (coords) payload.location = coords;
     onSubmit(payload);
   };
 
@@ -63,17 +108,25 @@ function ShopForm({ initial, submitLabel, busy, onSubmit, onCancel }) {
         <input className="input" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="e.g. 9800000000" inputMode="tel" />
         {errors.phone && <span className="field-error">{errors.phone}</span>}
       </label>
-      <div className="field">
-        Shop location (optional – used to show distance to farmers)
-        <div className="inline-fields">
-          <input className="input" aria-label="Latitude" type="number" step="any" placeholder="Latitude" value={form.lat} onChange={(e) => set("lat", e.target.value)} />
-          <input className="input" aria-label="Longitude" type="number" step="any" placeholder="Longitude" value={form.lng} onChange={(e) => set("lng", e.target.value)} />
-          <button type="button" className="btn btn-ghost" onClick={locate}>Use my location</button>
+
+      <div className="field" style={{ gridColumn: "1 / -1" }}>
+        <label htmlFor="shop-address">Shop address</label>
+        <input id="shop-address" className="input" value={form.address}
+          onChange={(e) => { set("address", e.target.value); setCoords(null); }}
+          placeholder="Street or village, town, district, pincode" />
+        {errors.address && <span className="field-error">{errors.address}</span>}
+        <div className="form-actions">
+          <button type="button" className="btn btn-ghost" onClick={findOnMap} disabled={mapBusy}>Find on map</button>
+          <button type="button" className="btn btn-ghost" onClick={useCurrent} disabled={mapBusy}>Use my current location</button>
         </div>
-        {errors.lat && <span className="field-error">{errors.lat}</span>}
-        {geoMsg && <span className="muted small">{geoMsg}</span>}
+        {mapMsg && <span className={`map-msg ${mapMsg.type}`} role="status">{mapMsg.text}</span>}
+        {!coords && form.address.trim().length >= 5 && !mapBusy && (
+          <span className="muted small">Press “Find on map” so farmers can see how far your shop is from them.</span>
+        )}
+        <MapEmbed query={mapQuery} title="Your shop on the map" />
       </div>
-      <div className="form-actions">
+
+      <div className="form-actions" style={{ gridColumn: "1 / -1" }}>
         <button className="btn" disabled={busy}>{busy ? "Saving…" : submitLabel}</button>
         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
       </div>
@@ -254,6 +307,8 @@ export default function SellerDashboard() {
   }
 
   /* --- the dashboard --- */
+  // The API sends `id`, but if it ever sends the raw MongoDB `_id` instead, this still works
+  const shopId = shop.id || shop._id;
   const stock = shop.stock.filter((s) => s.product);
   const inShop = new Set(stock.map((s) => s.product.id || s.product._id));
   const options = catalog.filter((p) => !inShop.has(p.id));
@@ -283,15 +338,16 @@ export default function SellerDashboard() {
         {editing ? (
           <ShopForm initial={shop} submitLabel="Save changes" busy={busy}
             onCancel={() => setEditing(false)}
-            onSubmit={(data) => run(() => updateSeller(shop.id, data), "Shop details updated.").then((ok) => ok && setEditing(false))} />
+            onSubmit={(data) => run(() => updateSeller(shopId, data), "Shop details updated.").then((ok) => ok && setEditing(false))} />
         ) : (
           <dl className="info-list">
             <div><dt>Name</dt><dd>{shop.name}</dd></div>
             <div><dt>Area</dt><dd>{shop.area}</dd></div>
             <div><dt>Phone</dt><dd>{shop.phone}</dd></div>
-            <div><dt>Location</dt><dd>{shop.location?.lat != null ? `${shop.location.lat}, ${shop.location.lng}` : "Not set (distance won’t be shown)"}</dd></div>
+            <div><dt>Address</dt><dd>{shop.address || "Not added yet. Press Edit to add it."}</dd></div>
           </dl>
         )}
+        {!editing && <MapEmbed query={shop.address} lat={shop.location?.lat} lng={shop.location?.lng} title="Your shop on the map" />}
       </section>
 
       <section className="panel" style={{ marginBottom: 24 }}>
@@ -307,8 +363,8 @@ export default function SellerDashboard() {
                 <tbody>
                   {stock.map((item) => (
                     <StockRow key={item.product.id || item.product._id} item={item} busy={busy}
-                      onSave={(pid, v) => run(() => saveStock(shop.id, { product: pid, ...v }), "Saved. Farmers can see the new price and quantity.")}
-                      onRemove={(pid, name) => run(() => removeStock(shop.id, pid), `${name} removed from your shop.`)} />
+                      onSave={(pid, v) => run(() => saveStock(shopId, { product: pid, ...v }), "Saved. Farmers can see the new price and quantity.")}
+                      onRemove={(pid, name) => run(() => removeStock(shopId, pid), `${name} removed from your shop.`)} />
                   ))}
                 </tbody>
               </table>
@@ -320,7 +376,7 @@ export default function SellerDashboard() {
       <section className="panel">
         <h2>Add a product</h2>
         <AddProduct options={options} busy={busy}
-          onAdd={(v) => run(() => saveStock(shop.id, v), "Product added to your shop.")} />
+          onAdd={(v) => run(() => saveStock(shopId, v), "Product added to your shop.")} />
       </section>
     </PageShell>
   );
