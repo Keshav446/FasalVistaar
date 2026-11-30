@@ -6,6 +6,7 @@ const { protect, authorize } = require("../middleware/authMiddleware"); // teamm
 const validate = require("../middleware/validate");
 const { cacheResponse } = require("../middleware/cache");
 const { writeLimiter } = require("../middleware/rateLimiter");
+const { verifyCsrf } = require("../middleware/csrfMiddleware");
 const {
   productBody,
   productUpdateBody,
@@ -21,8 +22,10 @@ router.get("/:id", cacheResponse(60), c.getProduct);
 router.get("/:id/sellers", validate(productSellersQuery, "query"), cacheResponse(30), c.getProductSellers);
 
 // Admin only
-router.post("/", protect, authorize("admin"), writeLimiter, validate(productBody), c.createProduct);
-router.put("/:id", protect, authorize("admin"), writeLimiter, validate(productUpdateBody), c.updateProduct);
-router.delete("/:id", protect, authorize("admin"), writeLimiter, c.deleteProduct);
+router.post("/", protect, verifyCsrf, authorize("admin"), writeLimiter, validate(productBody), c.createProduct);
+
+router.put("/:id", protect, verifyCsrf, authorize("admin"), writeLimiter, validate(productUpdateBody), c.updateProduct);
+
+router.delete("/:id", protect, verifyCsrf, authorize("admin"), writeLimiter, c.deleteProduct);
 
 module.exports = router;

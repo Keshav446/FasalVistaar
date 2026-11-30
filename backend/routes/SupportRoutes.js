@@ -5,6 +5,8 @@ const {
   submitSupportQuery
 } = require("../controller/SupportController");
 
-router.post("/submit", submitSupportQuery);
+const { verifyOrigin } = require("../middleware/originMiddleware");
+
+router.post("/submit", verifyOrigin, submitSupportQuery);
 
 module.exports = router;

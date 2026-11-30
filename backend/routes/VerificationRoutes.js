@@ -16,17 +16,20 @@ const {
   uploadProductImage
 } = require("../Middleware/UploadMiddleware");
 
+const { verifyOrigin } = require("../middleware/originMiddleware");
+
 console.log("VerificationRoutes loaded successfully");
 
 // Manual Product Verification API
-router.post("/manual", manualVerification);
+router.post("/manual", verifyOrigin, manualVerification);
 
 // QR Code Product Verification API
-router.post("/qr", verifyQRProduct);
+router.post("/qr", verifyOrigin, verifyQRProduct);
 
 // Image OCR Extraction API
 router.post(
   "/image",
+  verifyOrigin,
   (req, res, next) => {
     console.log("Image upload request received");
     next();
@@ -40,6 +43,6 @@ router.post(
 );
 
 // Confirmed Image Product Verification API
-router.post("/image/verify", verifyImageProduct);
+router.post("/image/verify", verifyOrigin, verifyImageProduct);
 
 module.exports = router;

@@ -1,33 +1,31 @@
 
 const express = require("express");
 const router = express.Router();
+const { verifyCsrf } = require("../middleware/csrfMiddleware");
+const { verifyOrigin } = require("../middleware/originMiddleware");
 
-// Import controllers
 const {
   registerUser,
-  loginUser
+  loginUser,
+  getMe,
+  logoutUser,
+  restoreCsrfToken,
 } = require("../controllers/authController");
 
-// Import middleware
 const {
   protect,
-  authorize
+  authorize,
 } = require("../middleware/authMiddleware");
 
-// Registration
-router.post("/register", registerUser);
+// Public routes
+router.post("/register", verifyOrigin, registerUser);
+router.post("/login", verifyOrigin, loginUser);
 
-// Login
-router.post("/login", loginUser);
+// Authentication routes
+router.get("/me", protect, getMe);
+router.post("/logout", protect, verifyCsrf, logoutUser);
 
-// Protected route
-router.get("/me", protect, (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "You are authenticated!",
-    user: req.user,
-  });
-});
+router.get("/csrf", protect, restoreCsrfToken);
 
 // Farmer-only route
 router.get(

@@ -1,10 +1,13 @@
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+
 import "./Register.css";
 
 export default function Register() {
   const navigate = useNavigate();
+  const { register } = useAuth();
 
   const [role, setRole] = useState("farmer");
   const [loading, setLoading] = useState(false);
@@ -47,38 +50,25 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/register`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: form.name,
-            email: form.email,
-            phone: form.phone,
-            password: form.password,
-            role,
-            location: form.location,
-            ...(role === "farmer"
-              ? { farmName: form.farmName }
-              : { businessName: form.businessName }),
-          }),
-        }
-      );
+      const data = await register({
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        password: form.password,
+        role,
+        location: form.location,
+        ...(role === "farmer"
+          ? { farmName: form.farmName }
+          : { businessName: form.businessName }),
+      });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Registration failed.");
+      if (data.user?.role !== role) {
+        throw new Error("Registered account role does not match.");
       }
 
-      setSuccess("Account created successfully! Redirecting to login...");
+      setSuccess("Account created successfully! Redirecting...");
 
-      setTimeout(() => {
-        navigate("/login");
-      }, 1500);
+      navigate("/", { replace: true });
 
     } catch (err) {
       setError(err.message || "Something went wrong.");
@@ -223,7 +213,6 @@ export default function Register() {
                 />
               </div>
 
-              {/* Farmer Details */}
               {role === "farmer" && (
                 <div className="fv-register-field">
                   <label>Farm Name (Optional)</label>
@@ -237,7 +226,6 @@ export default function Register() {
                 </div>
               )}
 
-              {/* Seller Details */}
               {role === "seller" && (
                 <div className="fv-register-field">
                   <label>Business Name</label>

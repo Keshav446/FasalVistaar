@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 import "./Login.css";
 
@@ -16,6 +17,7 @@ export default function Login() {
   });
 
   const navigate = useNavigate();
+  const { login, logout } = useAuth();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -23,39 +25,19 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/login`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ ...form, role }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Invalid credentials");
-      }
+      const data = await login({
+        ...form,
+        role,
+      });
 
       if (data.user?.role !== role) {
+        await logout();
         throw new Error("Account role does not match.");
       }
 
-      // Prefer secure HttpOnly cookies in production.
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-      }
+      // Redirect to Home after successful login
+      navigate("/", { replace: true });
 
-      localStorage.setItem("role", role);
-
-      navigate(
-        role === "farmer"
-          ? "/farmer/dashboard"
-          : "/seller/dashboard"
-      );
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {
@@ -218,7 +200,7 @@ export default function Login() {
 
           <div className="fv-register">
             Don't have an account?
-           <Link to="/register">Create Account</Link>
+            <Link to="/register">Create Account</Link>
           </div>
 
           <div className="fv-secure">

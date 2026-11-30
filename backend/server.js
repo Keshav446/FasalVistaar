@@ -8,7 +8,6 @@ const helmet = require("helmet");
 const connectDB = require("./config/db");
 const verificationRoutes = require("./routes/VerificationRoutes");
 const supportRoutes = require("./routes/SupportRoutes");
-const verificationRoutes = require("./Routes/VerificationRoutes");
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
 const sellerRoutes = require("./routes/sellerRoutes");
@@ -21,14 +20,20 @@ const locationRoutes = require("./routes/locationRoutes");
 const regionRoutes = require("./routes/regionRoutes");
 const chatbotRoutes = require("./routes/chatbotRoutes");
 
+const cookieParser = require("cookie-parser");
+
 // Middlewares
 app.use(helmet());
+
 app.use(cors({
   origin: process.env.CLIENT_URL,
-  exposedHeaders: ["X-Cache"]   // lets the browser read the cache HIT/MISS header
+  credentials: true,
+  exposedHeaders: ["X-Cache"],
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
+
+app.use(cookieParser());
 
 // Request Logger
 app.use((req, res, next) => {
