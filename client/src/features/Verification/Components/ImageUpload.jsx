@@ -1,140 +1,303 @@
+import React, { useEffect, useRef, useState } from "react";
 
-import React, { useEffect, useState } from "react";
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 function ImageUpload({ onVerify }) {
+  const [image, setImage] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [stream, setStream] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-    const [image, setImage] = useState(null);
-    const [preview, setPreview] = useState("");
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
 
-    useEffect(() => {
+  // Generate image preview
+  useEffect(() => {
+    if (!image) {
+      setPreview("");
+      return;
+    }
 
-        if (!image) {
-            setPreview("");
-            return;
-        }
+    const imageUrl = URL.createObjectURL(image);
+    setPreview(imageUrl);
 
-        const imageUrl = URL.createObjectURL(image);
+    return () => URL.revokeObjectURL(imageUrl);
+  }, [image]);
 
-        setPreview(imageUrl);
+  // Attach camera stream to video
+  useEffect(() => {
+    if (stream && videoRef.current) {
+      videoRef.current.srcObject = stream;
+    }
 
-        return () => URL.revokeObjectURL(imageUrl);
-
-    }, [image]);
-
-    const handleImageChange = (e) => {
-
-        const file = e.target.files[0];
-
-        if (!file) return;
-
-        if (!file.type.startsWith("image/")) {
-            alert("Please select a valid image.");
-            return;
-        }
-
-        if (file.size > 5 * 1024 * 1024) {
-            alert("Image size should be less than 5 MB.");
-            return;
-        }
-
-        setImage(file);
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+      }
     };
+  }, [stream]);
 
-    const handleImageVerify = () => {
+  // Validate and select image
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
 
-        if (!image) {
-            alert("Please upload a product image first.");
-            return;
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      alert("Please select a JPG, JPEG or PNG image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image size should be less than 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setImage(file);
+  };
+
+  // Open camera
+  const startCamera = async () => {
+    try {
+      const cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false,
+      });
+
+      setImage(null);
+      setStream(cameraStream);
+    } catch (error) {
+      console.error("Camera Error:", error);
+      alert("Unable to access camera. Please allow camera permission.");
+    }
+  };
+
+  // Stop camera
+  const stopCamera = () => {
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+    }
+
+    setStream(null);
+  };
+
+  // Capture photo
+  const capturePhoto = () => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+
+    if (!video || !canvas || !video.videoWidth) {
+      alert("Camera is not ready. Please try again.");
+      return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          alert("Unable to capture image.");
+          return;
         }
 
-        onVerify({
-            productName: "Image uploaded",
-            brand: "Not extracted yet",
-            batchNumber: "Not available",
-            category: "Not identified",
-            method: "Image Upload"
+        const capturedFile = new File([blob], `product-${Date.now()}.jpg`, {
+          type: "image/jpeg",
         });
-    };
 
-    return (
-        <div className="verify-card">
+        setImage(capturedFile);
+        stopCamera();
+      },
+      "image/jpeg",
+      0.9
+    );
+  };
 
-            <div className="card-top">
-                <div className="card-icon">▧</div>
-                <span className="card-number">03</span>
-            </div>
+  // Upload image and perform OCR
+  const handleImageVerify = async () => {
+    if (!image) {
+      alert("Please upload or capture a product image first.");
+      return;
+    }
 
-            <h3>Upload Product Image</h3>
+    const formData = new FormData();
+    formData.append("productImage", image);
 
-            <p className="card-description">
-                Upload a clear picture of your product packaging.
-            </p>
+    try {
+      setLoading(true);
 
-            <label htmlFor="product-image" className="upload-box">
+      const response = await fetch(
+        `${API_BASE_URL}/api/verification/image`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
-                {preview ? (
+      // Read response safely
+      const responseText = await response.text();
 
-                    <img
-                        src={preview}
-                        alt="Product Preview"
-                        className="product-preview"
-                    />
+      let data;
 
-                ) : (
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch (parseError) {
+        console.error("Invalid JSON Response:", responseText);
+        throw new Error("Server returned an invalid response.");
+      }
 
-                    <>
-                        <div className="upload-icon">☁</div>
+      // Check API response
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Image verification failed."
+        );
+      }
 
-                        <h4>Drop your image here</h4>
+      const details = data.productDetails || {};
 
-                        <p>Or click to browse files</p>
-                    </>
+      // Send extracted details to parent component
+      onVerify({
+        productName: details.productName || "",
+        brand: details.brand || "",
+        batchNumber: details.batchNumber || "",
+        category: details.category || "",
+        extractedText: data.extractedText || "",
+        method: "Image Upload",
+        status: "pending",
+        detailsConfirmed: false,
+      });
 
-                )}
+    } catch (error) {
+      console.error("Image Verification Error:", error);
+      alert(error.message || "Unable to process image.");
 
-                <span className="browse-btn">
-                    Choose Image
-                </span>
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                <span className="file-note">
-                    JPG, JPEG, PNG (Max 5 MB)
-                </span>
+  return (
+    <div className="verify-card">
 
-                <input
-                    type="file"
-                    id="product-image"
-                    accept="image/png,image/jpeg"
-                    onChange={handleImageChange}
-                    hidden
-                />
+      <div className="card-top">
+        <div className="card-icon">▧</div>
+        <span className="card-number">03</span>
+      </div>
 
-            </label>
+      <h3>Upload Product Image</h3>
 
-            {image && (
-                <div className="selected-file">
+      <p className="card-description">
+        Upload a clear picture of your product packaging or capture it using
+        your camera.
+      </p>
 
-                    <span>{image.name}</span>
+      {/* Camera preview */}
+      {stream && (
+        <div className="camera-container">
 
-                    <button
-                        type="button"
-                        onClick={() => setImage(null)}
-                    >
-                        Remove
-                    </button>
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            className="product-preview"
+          />
 
-                </div>
-            )}
+          <button type="button" onClick={capturePhoto}>
+            Capture Photo
+          </button>
 
-            <button
-                type="button"
-                className="verify-btn"
-                onClick={handleImageVerify}
-            >
-                Verify Uploaded Image →
-            </button>
+          <button type="button" onClick={stopCamera}>
+            Close Camera
+          </button>
 
         </div>
-    );
+      )}
+
+      <canvas ref={canvasRef} hidden />
+
+      {/* Image upload */}
+      {!stream && (
+        <label htmlFor="product-image" className="upload-box">
+
+          {preview ? (
+            <img
+              src={preview}
+              alt="Product Preview"
+              className="product-preview"
+            />
+          ) : (
+            <>
+              <div className="upload-icon">☁</div>
+              <h4>Drop your image here</h4>
+              <p>Or click to browse files</p>
+            </>
+          )}
+
+          <span className="browse-btn">
+            Choose Image
+          </span>
+
+          <span className="file-note">
+            JPG, JPEG, PNG (Max 5 MB)
+          </span>
+
+          <input
+            type="file"
+            id="product-image"
+            accept="image/png,image/jpeg"
+            onChange={handleImageChange}
+            hidden
+          />
+
+        </label>
+      )}
+
+      {/* Camera button */}
+      {!stream && (
+        <button
+          type="button"
+          className="verify-btn"
+          onClick={startCamera}
+        >
+          Open Camera
+        </button>
+      )}
+
+      {/* Selected image information */}
+      {image && (
+        <div className="selected-file">
+
+          <span>{image.name}</span>
+
+          <button
+            type="button"
+            onClick={() => setImage(null)}
+          >
+            Remove
+          </button>
+
+        </div>
+      )}
+
+      {/* Verify button */}
+      <button
+        type="button"
+        className="verify-btn"
+        onClick={handleImageVerify}
+        disabled={!image || loading}
+      >
+        {loading
+          ? "Processing Image..."
+          : "Verify Product Image →"}
+      </button>
+
+    </div>
+  );
 }
 
 export default ImageUpload;

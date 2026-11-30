@@ -2,34 +2,37 @@
 import React from "react";
 
 function VerificationBadge({ status }) {
-
-    const badges = {
+    const badgeDetails = {
         verified: {
             label: "Verified",
-            className: "badge-success"
+            className: "verified"
         },
-
-        suspicious: {
-            label: "Suspicious",
-            className: "badge-warning"
-        },
-
-        failed: {
-            label: "Verification Failed",
-            className: "badge-error"
-        },
-
         pending: {
             label: "Pending Verification",
-            className: "badge-pending"
+            className: "pending"
+        },
+        suspicious: {
+            label: "Suspicious Product",
+            className: "suspicious"
+        },
+        unverified: {
+            label: "Unverified",
+            className: "unverified"
+        },
+        failed: {
+            label: "Verification Failed",
+            className: "failed"
         }
     };
 
-    const badge = badges[status] || badges.pending;
+    const currentBadge = badgeDetails[status] || {
+        label: "Unknown Status",
+        className: "pending"
+    };
 
     return (
-        <span className={`verification-badge ${badge.className}`}>
-            {badge.label}
+        <span className={`verification-badge ${currentBadge.className}`}>
+            {currentBadge.label}
         </span>
     );
 }

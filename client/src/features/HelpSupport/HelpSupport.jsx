@@ -4,8 +4,10 @@ import { Link } from "react-router-dom";
 import "./HelpSupport.css";
 import Footer from "../../components/layout/Footer";
 import Navbar from "../../components/layout/Navbar";
-function HelpSupport() {
 
+const API_BASE_URL = import.meta.env.VITE_API_URL;
+
+function HelpSupport() {
     const [activeFAQ, setActiveFAQ] = useState(null);
 
     const [formData, setFormData] = useState({
@@ -14,6 +16,10 @@ function HelpSupport() {
         subject: "",
         message: ""
     });
+
+    const [submitting, setSubmitting] = useState(false);
+    const [submissionMessage, setSubmissionMessage] = useState("");
+    const [submissionStatus, setSubmissionStatus] = useState("");
 
     const faqs = [
         {
@@ -43,19 +49,60 @@ function HelpSupport() {
             ...formData,
             [e.target.name]: e.target.value
         });
+
+        setSubmissionMessage("");
+        setSubmissionStatus("");
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        alert("Thank you! Your query has been submitted.");
+        setSubmitting(true);
+        setSubmissionMessage("");
+        setSubmissionStatus("");
 
-        setFormData({
-            name: "",
-            email: "",
-            subject: "",
-            message: ""
-        });
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/support/submit`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(formData)
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to submit your query."
+                );
+            }
+
+            setSubmissionStatus("success");
+            setSubmissionMessage(
+                data.message || "Your query has been submitted successfully!"
+            );
+
+            setFormData({
+                name: "",
+                email: "",
+                subject: "",
+                message: ""
+            });
+
+        } catch (error) {
+            console.error("Support Submission Error:", error);
+
+            setSubmissionStatus("error");
+            setSubmissionMessage(
+                error.message || "Something went wrong. Please try again."
+            );
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -221,6 +268,7 @@ function HelpSupport() {
 
                         <div className="contact-detail">
                             <span>📩</span>
+
                             <div>
                                 <h4>Support Assistance</h4>
                                 <p>Submit your query through the form.</p>
@@ -229,9 +277,12 @@ function HelpSupport() {
 
                         <div className="contact-detail">
                             <span>🌾</span>
+
                             <div>
                                 <h4>Farmer First</h4>
-                                <p>Making agricultural information easier to access.</p>
+                                <p>
+                                    Making agricultural information easier to access.
+                                </p>
                             </div>
                         </div>
 
@@ -283,15 +334,19 @@ function HelpSupport() {
                                 required
                             >
                                 <option value="">Select a subject</option>
+
                                 <option value="Product Verification">
                                     Product Verification
                                 </option>
+
                                 <option value="Agriculture Guidance">
                                     Agriculture Guidance
                                 </option>
+
                                 <option value="Technical Issue">
                                     Technical Issue
                                 </option>
+
                                 <option value="Other">
                                     Other
                                 </option>
@@ -313,8 +368,26 @@ function HelpSupport() {
                         </div>
 
 
-                        <button type="submit" className="contact-btn">
-                            Submit Query →
+                        {/* Submission Feedback */}
+
+                        {submissionMessage && (
+                            <p
+                                className={`support-feedback ${submissionStatus}`}
+                                role="status"
+                            >
+                                {submissionMessage}
+                            </p>
+                        )}
+
+
+                        <button
+                            type="submit"
+                            className="contact-btn"
+                            disabled={submitting}
+                        >
+                            {submitting
+                                ? "Submitting..."
+                                : "Submit Query →"}
                         </button>
 
                     </form>
