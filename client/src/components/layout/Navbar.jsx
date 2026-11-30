@@ -57,11 +57,62 @@ function Navbar() {
       navigate("/admin/login");
     }
   }
+  };
+
+  const getInitials = (name = "") => {
+    return (
+      name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase())
+        .join("") || "U"
+    );
+  };
+
+  const profileContent = (
+    <div className="profile-dropdown">
+      <div className="profile-dropdown-info">
+        <div className="profile-avatar-large">{getInitials(user?.name)}</div>
+
+        <div className="profile-user-details">
+          <strong>{user?.name}</strong>
+          <span>{user?.email}</span>
+          <small>{user?.role}</small>
+        </div>
+      </div>
+
+      <div className="profile-divider" />
+
+      <Link to="/profile" className="profile-dropdown-link" onClick={closeMenu}>
+        <span>👤</span> My Profile
+      </Link>
+
+      {user?.role === "seller" && (
+        <Link
+          to="/seller-dashboard"
+          className="profile-dropdown-link"
+          onClick={closeMenu}
+        >
+          <span>🏪</span>
+          Seller Dashboard
+        </Link>
+      )}
+
+      <button
+        type="button"
+        className="profile-logout-btn"
+        onClick={handleLogout}
+      >
+        <span>↪</span>
+        Logout
+      </button>
+    </div>
+  );
 
   return (
     <header className="navbar">
       <div className="navbar-container">
-
         {/* Logo */}
         <Link to="/" className="navbar-logo" onClick={closeMenu}>
           <div className="logo-icon">🌱</div>
@@ -145,10 +196,9 @@ function Navbar() {
         >
           {menuOpen ? "✕" : "☰"}
         </button>
-
       </div>
     </header>
   );
-}
+
 
 export default Navbar;
