@@ -153,3 +153,71 @@
     padding: 0 16px;
   }
 }
+
+/* AI Markdown formatting */
+
+.markdown-content {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.markdown-content p {
+  margin: 0 0 12px;
+}
+
+.markdown-content p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4 {
+  margin: 16px 0 8px;
+  line-height: 1.4;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  padding-left: 24px;
+  margin: 10px 0;
+}
+
+.markdown-content li {
+  margin-bottom: 6px;
+}
+
+.markdown-content strong {
+  font-weight: 700;
+}
+
+.markdown-content blockquote {
+  margin: 12px 0;
+  padding-left: 12px;
+  border-left: 3px solid #6b8e23;
+}
+
+.markdown-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 12px 0;
+  display: block;
+  overflow-x: auto;
+}
+
+.markdown-content th,
+.markdown-content td {
+  border: 1px solid #d5ddcc;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.markdown-content th {
+  font-weight: 700;
+}
+
+.markdown-content hr {
+  margin: 14px 0;
+  border: none;
+  border-top: 1px solid #d5ddcc;
+}

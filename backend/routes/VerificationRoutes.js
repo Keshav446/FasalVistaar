@@ -14,7 +14,7 @@ const {
 
 const {
   uploadProductImage
-} = require("../Middleware/UploadMiddleware");
+} = require("../middleware/UploadMiddleware");
 
 const { verifyOrigin } = require("../middleware/originMiddleware");
 

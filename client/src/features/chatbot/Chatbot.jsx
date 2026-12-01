@@ -1,10 +1,22 @@
 
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "./Chatbot.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
+
+// Clean unwanted HTML break tags coming from AI responses
+const formatAIResponse = (text) => {
+  return text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>\s*<p>/gi, "\n\n")
+    .replace(/<p>/gi, "")
+    .replace(/<\/p>/gi, "");
+};
 
 function Chatbot() {
   const [message, setMessage] = useState("");
@@ -14,6 +26,7 @@ function Chatbot() {
       text: "Namaste! 🙏 Main FasalVistaar AI Assistant hoon. Aap mujhse kheti, fasal, mitti, fertilizers aur irrigation se jude koi bhi sawal pooch sakte hain.",
     },
   ]);
+
   const [loading, setLoading] = useState(false);
 
   const sendMessage = async (e) => {
@@ -90,7 +103,9 @@ function Chatbot() {
               <span className="chatbot-status">
                 ● AI ASSISTANT
               </span>
+
               <h1>FasalVistaar Expert</h1>
+
               <p>
                 Your personal farming assistant.
                 Ask anything about agriculture.
@@ -108,7 +123,15 @@ function Chatbot() {
                     : "bot-message"
                 }
               >
-                {msg.text}
+                {msg.role === "model" ? (
+                  <div className="markdown-content">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {formatAIResponse(msg.text)}
+                    </ReactMarkdown>
+                  </div>
+                ) : (
+                  msg.text
+                )}
               </div>
             ))}
 

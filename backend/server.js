@@ -48,13 +48,16 @@ app.use((req, res, next) => {
   next();
 });
 
+app.set("trust proxy", 1);
+
+app.use("/api", apiLimiter);
+
 app.use("/api/verification", verificationRoutes);
 
 app.use("/api/support", supportRoutes);
-app.use(express.json({ limit: "100kb" }));
 
 // Rate limit every /api request (returns HTTP 429 when exceeded)
-app.use("/api", apiLimiter);
+
 
 app.use("/api/crops", cropRoutes);
 
