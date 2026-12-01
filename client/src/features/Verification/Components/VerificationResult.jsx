@@ -60,9 +60,7 @@ function VerificationResult({ product, onConfirm }) {
 
     try {
       setLoading(true);
-
       await onConfirm(confirmedDetails);
-
       setConfirmed(true);
     } catch (error) {
       console.error("Confirmation Error:", error);
@@ -76,13 +74,9 @@ function VerificationResult({ product, onConfirm }) {
     ? product.matchedFields
     : [];
 
-  const unmatchedFields = Array.isArray(product.unmatchedFields)
-    ? product.unmatchedFields
-    : [];
-
-  const totalMatched = matchedFields.length;
-
   const fields = ["Product Name", "Brand", "Batch Number", "Category"];
+  const aiInfo = product.aiInfo;
+  const showAiSection = !isImageUpload || confirmed;
 
   return (
     <section className="result-section">
@@ -172,7 +166,6 @@ function VerificationResult({ product, onConfirm }) {
             </button>
           </div>
 
-          {/* Verification Success Card */}
           {confirmed && product.status === "verified" && (
             <div className="verification-success-card">
               <div className="verification-card-header">
@@ -182,8 +175,6 @@ function VerificationResult({ product, onConfirm }) {
                   <h2>Product Details Matched!</h2>
                   <p>FasalVistaar Verification Report</p>
                 </div>
-
-               
               </div>
 
               <h3 className="verification-heading">Good Match!</h3>
@@ -232,7 +223,6 @@ function VerificationResult({ product, onConfirm }) {
             </div>
           )}
 
-          {/* Unverified Result Card */}
           {confirmed && product.status === "unverified" && (
             <div className="verification-failed-card">
               <h3>Product Could Not Be Verified</h3>
@@ -249,7 +239,6 @@ function VerificationResult({ product, onConfirm }) {
             </div>
           )}
 
-          {/* Suspicious Result Card */}
           {confirmed && product.status === "suspicious" && (
             <div className="verification-failed-card">
               <h3>Suspicious Product Record</h3>
@@ -265,17 +254,6 @@ function VerificationResult({ product, onConfirm }) {
               </p>
             </div>
           )}
-
-          {/* Original OCR Text */}
-          <div className="ocr-result">
-            <h3>Original OCR Extracted Text</h3>
-
-            {product.extractedText ? (
-              <div className="ocr-text">{product.extractedText}</div>
-            ) : (
-              <p>No text could be extracted.</p>
-            )}
-          </div>
         </>
       ) : (
         <div className="result-grid">
@@ -309,6 +287,65 @@ function VerificationResult({ product, onConfirm }) {
       {!isImageUpload && (
         <div className="result-message">
           {product.resultMessage || "Product verification completed."}
+        </div>
+      )}
+
+      {showAiSection && (product.aiLoading || product.aiError || aiInfo) && (
+        <div className="ai-product-guide">
+          <h3>About This Product (AI Guide)</h3>
+
+          {product.aiLoading && <p>Loading product details...</p>}
+
+          {!product.aiLoading && product.aiError && <p>{product.aiError}</p>}
+
+          {!product.aiLoading && aiInfo && (
+            <>
+              {aiInfo.overview && <p>{aiInfo.overview}</p>}
+
+              {aiInfo.commonUses?.length > 0 && (
+                <div>
+                  <strong>Common Uses & Crops</strong>
+                  <ul>
+                    {aiInfo.commonUses.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {aiInfo.usageGuidance && (
+                <p>
+                  <strong>General Usage Guidance:</strong> {aiInfo.usageGuidance}
+                </p>
+              )}
+
+              {aiInfo.safetyAndStorage?.length > 0 && (
+                <div>
+                  <strong>Safety & Storage</strong>
+                  <ul>
+                    {aiInfo.safetyAndStorage.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {aiInfo.labelChecklist?.length > 0 && (
+                <div>
+                  <strong>What to Check on Pack</strong>
+                  <ul>
+                    {aiInfo.labelChecklist.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {product.aiDisclaimer && (
+                <small className="ai-disclaimer">{product.aiDisclaimer}</small>
+              )}
+            </>
+          )}
         </div>
       )}
     </section>

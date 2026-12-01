@@ -6,7 +6,12 @@ const verifyOrigin = (req, res, next) => {
 
   const requestOrigin = req.get("Origin");
 
-  if (!requestOrigin || !allowedOrigins.includes(requestOrigin)) {
+  // Allow non-browser clients (e.g., Thunder Client / curl) that omit Origin
+  if (!requestOrigin) {
+    return next();
+  }
+
+  if (!allowedOrigins.includes(requestOrigin)) {
     return res.status(403).json({
       success: false,
       message: "Request origin not allowed.",

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { createWorker } from "tesseract.js";
 import PageShell from "../../components/layout/PageShell";
 import { rupees } from "../../utils/scoring";
+import { api } from "../../services/api";
 
 // Route: /compare-custom
 // Compare TWO products the farmer types in (and photographs). Nothing is sent to the server or saved:
@@ -245,13 +246,11 @@ function parseLabelText(rawText, category) {
 async function matchCatalogueProduct(detectedName, category) {
   if (!detectedName || detectedName.trim().length < 2) return null;
   try {
-    const params = new URLSearchParams({ search: detectedName.trim(), category });
-    const res = await fetch(`/api/products?${params.toString()}`);
-    if (!res.ok) return null;
-    const payload = await res.json();
+    const payload = await api("/products", {
+      params: { search: detectedName.trim(), category },
+    });
     const list = Array.isArray(payload) ? payload : payload.products || payload.data || [];
-    if (!list.length) return null;
-    return list[0];
+    return list[0] || null;
   } catch {
     return null;
   }
