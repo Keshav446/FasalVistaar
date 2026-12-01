@@ -1,4 +1,3 @@
-
 const User = require("../models/User");
 const Seller = require("../models/Seller");
 const Session = require("../models/Session");
@@ -37,7 +36,7 @@ const createUserSession = async (user, req, res) => {
     process.env.JWT_SECRET,
     {
       expiresIn: process.env.JWT_EXPIRES_IN || "7d",
-    }
+    },
   );
 
   res.cookie("token", token, cookieOptions);
@@ -161,7 +160,6 @@ const registerUser = async (req, res) => {
       user: getSafeUser(user),
       csrfToken,
     });
-
   } catch (error) {
     console.error("Registration Error:", error);
 
@@ -202,10 +200,7 @@ const loginUser = async (req, res) => {
       });
     }
 
-    const isPasswordCorrect = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
 
     if (!isPasswordCorrect) {
       return res.status(401).json({
@@ -222,7 +217,6 @@ const loginUser = async (req, res) => {
       user: getSafeUser(user),
       csrfToken,
     });
-
   } catch (error) {
     console.error("Login Error:", error);
 
@@ -246,7 +240,7 @@ const restoreCsrfToken = async (req, res) => {
     const updatedSession = await Session.findByIdAndUpdate(
       req.user.sessionId,
       { csrfTokenHash },
-      { new: true }
+      { new: true },
     );
 
     if (!updatedSession) {
@@ -260,7 +254,6 @@ const restoreCsrfToken = async (req, res) => {
       success: true,
       csrfToken,
     });
-
   } catch (error) {
     console.error("CSRF Token Restore Error:", error);
 
@@ -287,7 +280,6 @@ const getMe = async (req, res) => {
       success: true,
       user: getSafeUser(user),
     });
-
   } catch (error) {
     console.error("Get Profile Error:", error);
 
@@ -308,7 +300,7 @@ const logoutUser = async (req, res) => {
     res.clearCookie("token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       path: "/",
     });
 
@@ -316,7 +308,6 @@ const logoutUser = async (req, res) => {
       success: true,
       message: "Logged out successfully.",
     });
-
   } catch (error) {
     console.error("Logout Error:", error);
 
