@@ -15,7 +15,7 @@ import CropDetails from "./features/knowledge/CropDetails";
 import Chatbot from "./features/chatbot/Chatbot";
 import CustomCompare from "./features/products/CustomCompare";
 import AdminLogin from "./features/Authentication/AdminLogin";
-import AdminDashboard from "./dashboards/admin/adminDashboard";
+import AdminDashboard from "./dashboards/admin/AdminDashboard";
 import Profile from "./features/Authentication/Profile";
 
 import { LocationProvider } from "./context/LocationContext";
