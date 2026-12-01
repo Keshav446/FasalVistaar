@@ -1,5 +1,5 @@
 
-const User = require("../models/user");
+const User = require("../models/User");
 const Seller = require("../models/Seller");
 const Session = require("../models/Session");
 const bcrypt = require("bcryptjs");
