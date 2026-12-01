@@ -142,6 +142,63 @@
   border: 1px solid #e8c5bb;
   color: #854a3c;
 }
+.ai-product-guide {
+  margin-top: 25px;
+  padding: 24px 28px;
+  border: 1px solid #d5e2c8;
+  border-radius: 16px;
+  background: #f9fcf5;
+  color: #3d4a36;
+  animation: verificationAppear 0.35s ease;
+}
+
+.ai-product-guide h3 {
+  margin: 0 0 10px;
+  color: #344d28;
+  font-size: 20px;
+}
+
+.ai-product-guide p {
+  margin: 0 0 14px;
+  color: #5c6854;
+  line-height: 1.65;
+  font-size: 14.5px;
+}
+
+.ai-product-guide strong {
+  color: #344d28;
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14.5px;
+}
+
+.ai-product-guide ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  color: #4f5b48;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.ai-product-guide li {
+  margin-bottom: 5px;
+}
+
+.ai-disclaimer {
+  display: block;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e1e9d9;
+  color: #78836f;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .ai-product-guide {
+    padding: 18px;
+  }
+}
 
 @keyframes verificationAppear {
   from {

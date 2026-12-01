@@ -1,20 +1,18 @@
-
 const express = require("express");
 const router = express.Router();
 
 const {
   manualVerification,
-  verifyQRProduct
+  verifyQRProduct,
 } = require("../controller/Verificationcontroller");
 
 const {
   extractProductText,
-  verifyImageProduct
+  verifyImageProduct,
+  getProductAiInfo,
 } = require("../controller/ImageVerificationController");
 
-const {
-  uploadProductImage
-} = require("../middleware/UploadMiddleware");
+const { uploadProductImage } = require("../middleware/UploadMiddleware");
 
 const { verifyOrigin } = require("../middleware/originMiddleware");
 
@@ -44,5 +42,8 @@ router.post(
 
 // Confirmed Image Product Verification API
 router.post("/image/verify", verifyOrigin, verifyImageProduct);
+
+// AI Product Information API (Groq)
+router.post("/ai-info", verifyOrigin, getProductAiInfo);
 
 module.exports = router;
