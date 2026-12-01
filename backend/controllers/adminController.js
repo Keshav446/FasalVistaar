@@ -1,7 +1,7 @@
 const SupportQuery = require("../models/SupportQuery");
 const Seller = require("../models/Seller");
 const ShopProduct = require("../models/ShopProduct");
-const User = require("../models/user");
+const User = require("../models/User");
 const ApiError = require("../utils/ApiError");
 const { clearCache } = require("../middleware/cache");
 
