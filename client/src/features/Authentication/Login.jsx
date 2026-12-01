@@ -29,15 +29,21 @@ export default function Login() {
         role,
       });
 
+      // The form only offers farmer and seller. An admin account must not be
+      // logged out just because neither card matches.
+      if (data.user?.role === "admin") {
+        navigate("/admin", { replace: true });
+        return;
+      }
+
       if (data.user?.role !== role) {
         await logout();
         throw new Error("Account role does not match.");
       }
 
-      // Redirect according to user role
       if (data.user.role === "seller") {
         navigate("/seller-dashboard", { replace: true });
-      } else if (data.user.role === "farmer") {
+      } else {
         navigate("/", { replace: true });
       }
     } catch (err) {

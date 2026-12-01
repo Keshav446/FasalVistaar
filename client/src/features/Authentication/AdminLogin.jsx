@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import "./Login.css";
 
 export default function AdminLogin() {
@@ -8,35 +9,22 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   const [form, setForm] = useState({ email: "", password: "" });
   const navigate = useNavigate();
+  const { login, logout } = useAuth();
 
-const handleLogin = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/login`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(form),
-        }
-      );
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Invalid credentials");
+      const data = await login(form);
 
       if (data.user?.role !== "admin") {
-        throw new Error("This page is only for admin accounts.");
+        await logout();
+        throw new Error("This page is only for admin accounts. Farmer and seller login is on the normal login page.");
       }
 
-      localStorage.setItem("role", "admin");
-      window.dispatchEvent(new Event("auth-change"));
-      if (data.user?.name) localStorage.setItem("adminName", data.user.name);
-
-      navigate("/admin");
+      navigate("/admin", { replace: true });
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {

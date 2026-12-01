@@ -7,7 +7,13 @@ export const compareProducts = (ids, extra = {}) => api("/products/compare", { p
 // location: { lat, lng, maxKm } (all optional)
 export const getProductSellers = (id, location = {}) => api(`/products/${id}/sellers`, { params: location });
 
-// Admin only
-export const createProduct = (data) => api("/products", { method: "POST", body: data });
-export const updateProduct = (id, data) => api(`/products/${id}`, { method: "PUT", body: data });
-export const deleteProduct = (id) => api(`/products/${id}`, { method: "DELETE" });
+const csrfHeaders = (csrfToken) =>
+  csrfToken ? { "X-CSRF-Token": csrfToken } : {};
+
+// Admin only. csrfToken is required by the API for create, update and delete.
+export const createProduct = (data, csrfToken) =>
+  api("/products", { method: "POST", body: data, headers: csrfHeaders(csrfToken) });
+export const updateProduct = (id, data, csrfToken) =>
+  api(`/products/${id}`, { method: "PUT", body: data, headers: csrfHeaders(csrfToken) });
+export const deleteProduct = (id, csrfToken) =>
+  api(`/products/${id}`, { method: "DELETE", headers: csrfHeaders(csrfToken) });
