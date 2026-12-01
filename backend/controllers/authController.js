@@ -1,5 +1,6 @@
 
 const User = require("../models/user");
+const Seller = require("../models/Seller");
 const Session = require("../models/Session");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -123,6 +124,7 @@ const registerUser = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
+    // Create User
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
@@ -134,6 +136,23 @@ const registerUser = async (req, res) => {
       role: userRole,
     });
 
+    // Automatically create Seller shop profile
+    if (userRole === "seller") {
+      try {
+        await Seller.create({
+          owner: user._id,
+          name: businessName.trim(),
+          area: location.trim(),
+          phone: phone.trim(),
+        });
+      } catch (sellerError) {
+        // Roll back User if Seller creation fails
+        await User.findByIdAndDelete(user._id);
+        throw sellerError;
+      }
+    }
+
+    // Create session after successful registration
     const csrfToken = await createUserSession(user, req, res);
 
     return res.status(201).json({

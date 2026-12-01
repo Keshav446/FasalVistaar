@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -35,9 +34,12 @@ export default function Login() {
         throw new Error("Account role does not match.");
       }
 
-      // Redirect to Home after successful login
-      navigate("/", { replace: true });
-
+      // Redirect according to user role
+      if (data.user.role === "seller") {
+        navigate("/seller-dashboard", { replace: true });
+      } else if (data.user.role === "farmer") {
+        navigate("/", { replace: true });
+      }
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {
@@ -47,12 +49,13 @@ export default function Login() {
 
   return (
     <div className="fv-login-page">
-
       {/* Header */}
       <header className="fv-login-header">
         <a href="/" className="fv-brand">
           <span className="fv-brand-icon">🌱</span>
-          <span>Fasal<span>Vistaar</span></span>
+          <span>
+            Fasal<span>Vistaar</span>
+          </span>
         </a>
 
         <a href="/" className="fv-home-link">
@@ -62,11 +65,8 @@ export default function Login() {
 
       {/* Main */}
       <main className="fv-login-main">
-
         <section className="fv-login-intro">
-          <span className="fv-eyebrow">
-            WELCOME TO FASALVISTAAR
-          </span>
+          <span className="fv-eyebrow">WELCOME TO FASALVISTAAR</span>
 
           <h1>
             Growing Together,
@@ -74,14 +74,13 @@ export default function Login() {
           </h1>
 
           <p>
-            Connect with opportunities, manage your agricultural
-            journey and grow with FasalVistaar.
+            Connect with opportunities, manage your agricultural journey and
+            grow with FasalVistaar.
           </p>
         </section>
 
         {/* Login Card */}
         <section className="fv-login-card">
-
           <div className="fv-card-heading">
             <h2>Welcome Back!</h2>
             <p>Choose your account type to continue.</p>
@@ -89,12 +88,9 @@ export default function Login() {
 
           {/* Role Selection */}
           <div className="fv-role-options">
-
             <button
               type="button"
-              className={`fv-role-card ${
-                role === "farmer" ? "selected" : ""
-              }`}
+              className={`fv-role-card ${role === "farmer" ? "selected" : ""}`}
               onClick={() => {
                 setRole("farmer");
                 setError("");
@@ -102,19 +98,13 @@ export default function Login() {
             >
               <span className="fv-role-icon">🌾</span>
               <span className="fv-role-name">Farmer</span>
-              <span className="fv-role-desc">
-                Grow & Sell
-              </span>
-              {role === "farmer" && (
-                <span className="fv-check">✓</span>
-              )}
+              <span className="fv-role-desc">Grow & Sell</span>
+              {role === "farmer" && <span className="fv-check">✓</span>}
             </button>
 
             <button
               type="button"
-              className={`fv-role-card ${
-                role === "seller" ? "selected" : ""
-              }`}
+              className={`fv-role-card ${role === "seller" ? "selected" : ""}`}
               onClick={() => {
                 setRole("seller");
                 setError("");
@@ -122,19 +112,13 @@ export default function Login() {
             >
               <span className="fv-role-icon">🛒</span>
               <span className="fv-role-name">Seller</span>
-              <span className="fv-role-desc">
-                Buy & Manage
-              </span>
-              {role === "seller" && (
-                <span className="fv-check">✓</span>
-              )}
+              <span className="fv-role-desc">Buy & Manage</span>
+              {role === "seller" && <span className="fv-check">✓</span>}
             </button>
-
           </div>
 
           {/* Form */}
           <form onSubmit={handleLogin}>
-
             <div className="fv-field">
               <label htmlFor="email">Email Address</label>
               <input
@@ -142,9 +126,7 @@ export default function Login() {
                 type="email"
                 placeholder="Enter your email"
                 value={form.email}
-                onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
               />
             </div>
@@ -179,23 +161,14 @@ export default function Login() {
                 Remember me
               </label>
 
-              <a href="/forgot-password">
-                Forgot Password?
-              </a>
+              <a href="/forgot-password">Forgot Password?</a>
             </div>
 
-            {error && (
-              <div className="fv-error">{error}</div>
-            )}
+            {error && <div className="fv-error">{error}</div>}
 
-            <button
-              type="submit"
-              className="fv-submit"
-              disabled={loading}
-            >
+            <button type="submit" className="fv-submit" disabled={loading}>
               {loading ? "Please wait..." : "Login to Account →"}
             </button>
-
           </form>
 
           <div className="fv-register">
@@ -203,16 +176,12 @@ export default function Login() {
             <Link to="/register">Create Account</Link>
           </div>
 
-          <div className="fv-secure">
-            🔒 Your information is safe with us.
-          </div>
-
+          <div className="fv-secure">🔒 Your information is safe with us.</div>
         </section>
 
         <footer className="fv-footer">
           © 2026 FasalVistaar. Growing India's Agriculture Together.
         </footer>
-
       </main>
     </div>
   );
