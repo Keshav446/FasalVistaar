@@ -1,12 +1,6 @@
-// Small fetch wrapper used by every service file.
-// - VITE_API_URL is just the server address, e.g. http://localhost:5000  (no /api needed)
-// - "/api" is added here automatically, so a call like api("/products") goes to http://localhost:5000/api/products
-// - adds the login token (Bearer) and throws readable errors
+const SERVER = (import.meta.env.VITE_API_URL || "http://localhost:5001").replace(/\/+$/, "");
+const BASE = SERVER.endsWith("/api") ? SERVER : `${SERVER}/api`;
 
-const SERVER = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, ""); // drop trailing "/"
-const BASE = SERVER.endsWith("/api") ? SERVER : `${SERVER}/api`; // also fine if someone already wrote .../api
-
-// Change "token" if your login code saves it under a different localStorage key.
 const getToken = () => localStorage.getItem("token");
 
 export async function api(path, { method = "GET", body, params, headers: extraHeaders = {} } = {}) {

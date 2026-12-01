@@ -5,6 +5,7 @@ dns.setServers(["8.8.8.8", "1.1.1.1"]);
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const cookieParser = require("cookie-parser");
 const connectDB = require("./config/db");
 const verificationRoutes = require("./routes/VerificationRoutes");
 const supportRoutes = require("./routes/SupportRoutes");
@@ -19,22 +20,28 @@ const cropRoutes = require("./routes/cropRoutes");
 const locationRoutes = require("./routes/locationRoutes");
 const regionRoutes = require("./routes/regionRoutes");
 const chatbotRoutes = require("./routes/chatbotRoutes");
-
-const cookieParser = require("cookie-parser");
+const adminRoutes = require("./routes/adminRoutes");
 
 // Middlewares
 app.use(helmet());
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL,
+].filter(Boolean);
 
 app.use(cors({
-  origin: process.env.CLIENT_URL,
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error("Not allowed by CORS"));
+  },
   credentials: true,
-  exposedHeaders: ["X-Cache"],
+  exposedHeaders: ["X-Cache"]   // lets the browser read the cache HIT/MISS header
 }));
 
-app.use(express.json({ limit: "100kb" }));
-
+app.use(express.json());
 app.use(cookieParser());
-
 // Request Logger
 app.use((req, res, next) => {
   console.log("Request received:", req.method, req.originalUrl);
@@ -66,6 +73,9 @@ app.use("/api/auth", authRoutes);
 // Product + Seller Routes
 app.use("/api/products", productRoutes);
 app.use("/api/sellers", sellerRoutes);
+
+// Admin dashboard (messages, shops, catalogue, accounts)
+app.use("/api/admin", adminRoutes);
 
 // Test API
 app.get("/", (req, res) => {

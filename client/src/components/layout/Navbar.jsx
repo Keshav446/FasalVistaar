@@ -1,14 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
 import "./Navbar.css";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-
-  const { user, loading, logout } = useAuth();
+  const [isAdmin, setIsAdmin] = useState(
+    () => typeof window !== "undefined" && localStorage.getItem("role") === "admin"
+  );
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const syncRole = () => {
+      setIsAdmin(localStorage.getItem("role") === "admin");
+    };
+
+    window.addEventListener("auth-change", syncRole);
+    window.addEventListener("storage", syncRole);
+
+    return () => {
+      window.removeEventListener("auth-change", syncRole);
+      window.removeEventListener("storage", syncRole);
+    };
+  }, []);
 
   const navLinks = [
     { name: "Home", path: "/" },
@@ -18,89 +31,44 @@ function Navbar() {
     { name: "Knowledge", path: "/knowledge" },
     { name: "Ask Expert", path: "/ask-expert" },
     { name: "Help & Support", path: "/help-support" },
+    ...(isAdmin ? [{ name: "Admin", path: "/admin" }] : []),
   ];
 
   function closeMenu() {
     setMenuOpen(false);
-    setProfileOpen(false);
   }
 
-  const handleLogout = async () => {
+  async function handleAdminLogout() {
+    const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5001";
     try {
-      await logout();
+      await fetch(`${apiUrl}/api/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      // Ignore network errors during local session cleanup
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+      localStorage.removeItem("adminName");
+      window.dispatchEvent(new Event("auth-change"));
+      setIsAdmin(false);
       closeMenu();
-      navigate("/", { replace: true });
-    } catch (error) {
-      console.error("Logout failed:", error);
-      alert(error.message || "Unable to logout. Please try again.");
+      navigate("/admin/login");
     }
-  };
-
-  const getInitials = (name = "") => {
-    return (
-      name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase())
-        .join("") || "U"
-    );
-  };
-
-  const profileContent = (
-    <div className="profile-dropdown">
-      <div className="profile-dropdown-info">
-        <div className="profile-avatar-large">{getInitials(user?.name)}</div>
-
-        <div className="profile-user-details">
-          <strong>{user?.name}</strong>
-          <span>{user?.email}</span>
-          <small>{user?.role}</small>
-        </div>
-      </div>
-
-      <div className="profile-divider" />
-
-      <Link to="/profile" className="profile-dropdown-link" onClick={closeMenu}>
-        <span>👤</span> My Profile
-      </Link>
-
-      {user?.role === "seller" && (
-        <Link
-          to="/seller-dashboard"
-          className="profile-dropdown-link"
-          onClick={closeMenu}
-        >
-          <span>🏪</span>
-          Seller Dashboard
-        </Link>
-      )}
-
-      <button
-        type="button"
-        className="profile-logout-btn"
-        onClick={handleLogout}
-      >
-        <span>↪</span>
-        Logout
-      </button>
-    </div>
-  );
+  }
 
   return (
     <header className="navbar">
       <div className="navbar-container">
-        {/* Logo */}
         <Link to="/" className="navbar-logo" onClick={closeMenu}>
           <div className="logo-icon">🌱</div>
-
           <div className="logo-text">
             <h2>FasalVistaar</h2>
             <span>Growing Together</span>
           </div>
         </Link>
 
-        {/* Navigation Links */}
         <nav className={`nav-links ${menuOpen ? "active" : ""}`}>
           {navLinks.map((link) => (
             <NavLink
@@ -116,93 +84,52 @@ function Navbar() {
             </NavLink>
           ))}
 
-          {/* Mobile Authentication */}
-          <div className="mobile-auth">
-            {!loading &&
-              (user ? (
-                <div className="mobile-profile-section">
-                  <div className="mobile-profile-summary">
-                    <Link to="/profile" onClick={closeMenu}>
-                      👤 My Profile
-                    </Link>
-                    <div className="profile-avatar">
-                      {getInitials(user.name)}
-                    </div>
-
-                    <div>
-                      <strong>{user.name}</strong>
-                      <small>{user.role}</small>
-                    </div>
-                  </div>
-
-                  {user.role === "seller" && (
-                    <Link to="/seller-dashboard" onClick={closeMenu}>
-                      Seller Dashboard
-                    </Link>
-                  )}
-
-                  <button
-                    type="button"
-                    className="profile-logout-btn"
-                    onClick={handleLogout}
-                  >
-                    ↪ Logout
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <Link to="/login" onClick={closeMenu}>
-                    Login
-                  </Link>
-
-                  <Link
-                    to="/register"
-                    className="get-started-btn"
-                    onClick={closeMenu}
-                  >
-                    Get Started
-                  </Link>
-                </>
-              ))}
-          </div>
+          {!isAdmin ? (
+            <div className="mobile-auth">
+              <Link to="/login" onClick={closeMenu}>Login</Link>
+              <Link
+                to="/register"
+                className="get-started-btn"
+                onClick={closeMenu}
+              >
+                Get Started
+              </Link>
+            </div>
+          ) : (
+            <div className="mobile-auth">
+              <button
+                type="button"
+                className="get-started-btn"
+                onClick={handleAdminLogout}
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </nav>
 
-        {/* Desktop Authentication */}
         <div className="nav-actions">
-          {!loading &&
-            (user ? (
-              <div className="profile-menu">
-                <button
-                  type="button"
-                  className="profile-trigger"
-                  onClick={() => setProfileOpen(!profileOpen)}
-                  aria-expanded={profileOpen}
-                >
-                  <div className="profile-avatar">{getInitials(user.name)}</div>
+          {!isAdmin ? (
+            <>
+              <Link to="/login" className="login-btn">
+                Login
+              </Link>
 
-                  <span className="profile-trigger-name">{user.name}</span>
-
-                  <span className="profile-chevron">
-                    {profileOpen ? "▲" : "▼"}
-                  </span>
-                </button>
-
-                {profileOpen && profileContent}
-              </div>
-            ) : (
-              <>
-                <Link to="/login" className="login-btn">
-                  Login
-                </Link>
-
-                <Link to="/register" className="get-started-btn">
-                  Get Started
-                </Link>
-              </>
-            ))}
+              <Link to="/register" className="get-started-btn">
+                Get Started
+              </Link>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="login-btn"
+              onClick={handleAdminLogout}
+            >
+              Logout
+            </button>
+          )}
         </div>
 
-        {/* Mobile Menu Button */}
         <button
           className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}

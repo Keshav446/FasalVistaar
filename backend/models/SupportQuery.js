@@ -36,6 +36,19 @@ const supportQuerySchema = new mongoose.Schema(
       type: String,
       enum: ["pending", "in-progress", "resolved"],
       default: "pending"
+    },
+
+    // Internal note for the admin. Not shown to the farmer.
+    adminNote: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 500
+    },
+
+    handledBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User"
     }
   },
   { timestamps: true }

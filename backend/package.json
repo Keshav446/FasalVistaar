@@ -16,7 +16,8 @@
     "seed:rajasthan-maize": "node seedRajasthanMaize.js",
     "seed:rajasthan-rice": "node seedRajasthanRice.js",
     "seed:rajasthan-cotton": "node seedRajasthanCotton.js",
-    "seed:rajasthan-sugarcane": "node seedRajasthanSugarcane.js"
+    "seed:rajasthan-sugarcane": "node seedRajasthanSugarcane.js",
+    "create:admin": "node scripts/createAdmin.js"
   },
   "keywords": [],
   "author": "",
@@ -29,6 +30,7 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "multer": "^2.5.0",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",

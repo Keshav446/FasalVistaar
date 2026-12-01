@@ -1,0 +1,118 @@
+/* Admin-only. Scoped so the public site styles do not change. */
+.fv .admin-app .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  align-items: center;
+}
+
+.fv .admin-app .tab {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--sage);
+  background: #fff;
+  color: var(--olive-dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.fv .admin-app .tab.active {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: var(--cream);
+}
+
+.fv .admin-app .tab .count {
+  margin-left: 6px;
+  font-weight: 750;
+}
+
+.fv .admin-app .toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.fv .admin-app .toolbar-row .input {
+  flex: 1 1 220px;
+  max-width: 420px;
+}
+
+.fv .admin-app .split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 420px);
+  gap: 18px;
+  align-items: start;
+}
+
+.fv .admin-app .msg-list {
+  display: grid;
+  gap: 10px;
+}
+
+.fv .admin-app .msg {
+  text-align: left;
+  width: 100%;
+  background: #fff;
+  border: 1px solid rgba(85, 107, 47, 0.14);
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.fv .admin-app .msg.active {
+  border-color: var(--olive);
+  box-shadow: 0 0 0 2px var(--olive);
+}
+
+.fv .admin-app .msg strong {
+  display: block;
+  color: var(--olive-dark);
+}
+
+.fv .admin-app .btn-danger {
+  background: transparent;
+  color: var(--err);
+  border-color: #e7c4bf;
+}
+
+.fv .admin-app .btn-danger:hover {
+  background: #f5deda;
+  color: var(--err);
+}
+
+.fv .admin-app .pager {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.fv .admin-app .clickable {
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+}
+
+.fv .admin-app textarea.input {
+  height: auto;
+  min-height: 96px;
+  padding: 12px 15px;
+  resize: vertical;
+}
+
+@media (max-width: 860px) {
+  .fv .admin-app .split {
+    grid-template-columns: 1fr;
+  }
+}
