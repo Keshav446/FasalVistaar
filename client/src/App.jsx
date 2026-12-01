@@ -10,7 +10,7 @@ import Products from "./features/products/Products";
 import Sellers from "./features/sellers/Sellers";
 import Knowledge from "./features/knowledge/Knowledge";
 import ProductDetails from "./features/products/ProductDetails";
-import SellerDashboard from "./dashboards/seller/sellerDashboard";
+import SellerDashboard from "./dashboards/seller/SellerDashboard";
 import CropDetails from "./features/knowledge/CropDetails";
 import Chatbot from "./features/chatbot/Chatbot";
 import CustomCompare from "./features/products/CustomCompare";
