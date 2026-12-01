@@ -670,9 +670,9 @@ The following are sensible next steps and should not be mistaken for already com
 
 | Team member | Responsibilities / contributions |
 |---|---|
-| `Member 1 – Name` | `Add implemented modules and contributions` |
-| `Member 2 – Name` | `Add implemented modules and contributions` |
-| `Member 3 – Name` | `Add implemented modules and contributions` |
+| `Keshav Maheshwari` | `implemented home , knowledge , authentication[backend] , seller[backend] ` |
+| `Vibhuti Seth` | `implemented verification , help and support , login , resend  , chatbot` |
+| `Muskan Sancheti` | `implemented seller , admin , shopsavailable , compareproducts` |
 
 ---
 
