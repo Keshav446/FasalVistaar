@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageShell from "../../components/layout/PageShell";
-import { api } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import {
   getAdminStats,
   getMessages,
@@ -108,30 +108,21 @@ function formFromProduct(product) {
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const { user, loading: authLoading, csrfToken, logout: signOut } = useAuth();
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState("overview");
   const [notice, setNotice] = useState(null);
   const [stats, setStats] = useState(null);
-  const adminName = typeof window !== "undefined" ? localStorage.getItem("adminName") || "Admin" : "Admin";
+  const adminName = user?.name || "Admin";
 
   useEffect(() => {
-    let cancel = false;
-    api("/auth/me")
-      .then((res) => {
-        if (cancel) return;
-        if (res.user?.role !== "admin") {
-          navigate("/admin/login", { replace: true });
-          return;
-        }
-        setReady(true);
-      })
-      .catch(() => {
-        if (!cancel) navigate("/admin/login", { replace: true });
-      });
-    return () => {
-      cancel = true;
-    };
-  }, [navigate]);
+    if (authLoading) return;
+    if (user?.role !== "admin") {
+      navigate("/admin/login", { replace: true });
+      return;
+    }
+    setReady(true);
+  }, [authLoading, user, navigate]);
 
   const flash = (type, text) => setNotice({ type, text });
 
@@ -147,31 +138,13 @@ export default function AdminDashboard() {
   }, [ready]);
 
   const logout = async () => {
-  const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5001";
-  try {
-    const csrfRes = await fetch(`${apiUrl}/api/auth/csrf`, {
-      method: "GET",
-      credentials: "include",
-    });
-    const csrfData = csrfRes.ok ? await csrfRes.json() : null;
-
-    await fetch(`${apiUrl}/api/auth/logout`, {
-      method: "POST",
-      credentials: "include",
-      headers: csrfData?.csrfToken
-        ? { "X-CSRF-Token": csrfData.csrfToken }
-        : {},
-    });
-  } catch {
-    // Still clear client state if the request fails
-  } finally {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    localStorage.removeItem("adminName");
-    window.dispatchEvent(new Event("auth-change"));
+    try {
+      await signOut();
+    } catch {
+      // The session is cleared locally even if the request fails.
+    }
     navigate("/admin/login", { replace: true });
-  }
-};
+  };
 
   if (!ready) {
     return (
@@ -205,7 +178,7 @@ export default function AdminDashboard() {
         {tab === "overview" && <Overview stats={stats} setTab={setTab} />}
         {tab === "messages" && <Messages onChange={loadStats} flash={flash} />}
         {tab === "shops" && <Shops onChange={loadStats} flash={flash} />}
-        {tab === "products" && <Products onChange={loadStats} flash={flash} />}
+        {tab === "products" && <Products onChange={loadStats} flash={flash} csrfToken={csrfToken} />}
         {tab === "accounts" && <Accounts />}
       </div>
     </PageShell>
@@ -494,7 +467,7 @@ function Shops({ onChange, flash }) {
   );
 }
 
-function Products({ onChange, flash }) {
+function Products({ onChange, flash, csrfToken }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
@@ -554,10 +527,10 @@ function Products({ onChange, flash }) {
     setFormError("");
     try {
       if (editingId) {
-        await updateProduct(editingId, body);
+        await updateProduct(editingId, body, csrfToken);
         flash("ok", "Product updated. It is on the compare page.");
       } else {
-        await createProduct(body);
+        await createProduct(body, csrfToken);
         flash("ok", "Product added to the compare catalogue.");
       }
       setOpen(false);
@@ -575,7 +548,7 @@ function Products({ onChange, flash }) {
     if (!window.confirm(`Delete ${product.name}? It will also disappear from every shop's stock.`)) return;
     setBusy(true);
     try {
-      await deleteProduct(idOf(product));
+      await deleteProduct(idOf(product), csrfToken);
       flash("ok", `${product.name} deleted.`);
       if (editingId === idOf(product)) setOpen(false);
       onChange();
