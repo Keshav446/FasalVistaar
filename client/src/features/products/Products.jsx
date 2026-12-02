@@ -10,6 +10,8 @@ import { getProducts } from "../../services/productService";
 import { groupOf } from "../../data/categories";
 
 const MAX_COMPARE = 4;
+// The API sends `id`; fall back to `_id` so a missing `id` can never make every card look selected
+const pid = (p) => p.id || p._id;
 
 export default function Products() {
   const [filters, setFilters] = useState({ q: "", crop: "", category: "", type: "", budget: "", verifiedOnly: false });
@@ -42,9 +44,9 @@ export default function Products() {
 
   const toggle = (id) =>
     setCompareList((list) => {
-      if (list.some((p) => p.id === id)) return list.filter((p) => p.id !== id);
+      if (list.some((p) => pid(p) === id)) return list.filter((p) => pid(p) !== id);
       if (list.length >= MAX_COMPARE) return list;
-      const product = state.items.find((p) => p.id === id);
+      const product = state.items.find((p) => pid(p) === id);
       if (!product) return list;
       // Only like-for-like: a drip kit can only be compared with another drip kit, seeds with seeds, ...
       if (list.length > 0 && groupOf(list[0]) !== groupOf(product)) return list;
@@ -58,13 +60,13 @@ export default function Products() {
 
   if (shopFor) return <Sellers product={shopFor} onBack={() => setShopFor(null)} />;
 
-  const compareIds = compareList.map((p) => p.id);
+  const compareIds = compareList.map(pid);
   const compareGroup = compareList[0] ? groupOf(compareList[0]) : null;
   const whyDisabled = (p) =>
     compareIds.length >= MAX_COMPARE ? `You can compare up to ${MAX_COMPARE} products`
       : compareGroup && groupOf(p) !== compareGroup ? `You can only compare ${compareGroup} products with each other`
       : "";
-  const scores = Object.fromEntries(compareList.map((p) => [p.id, p.matchScore]));
+  const scores = Object.fromEntries(compareList.map((p) => [pid(p), p.matchScore]));
 
   return (
     <PageShell
@@ -102,10 +104,10 @@ export default function Products() {
         <div className="grid">
           {state.items.map((p) => (
             <ProductCard
-              key={p.id}
+              key={pid(p)}
               product={p}
               score={p.matchScore}
-              selected={compareIds.includes(p.id)}
+              selected={compareIds.includes(pid(p))}
               disableCompare={whyDisabled(p) !== ""}
               disabledReason={whyDisabled(p)}
               onToggleCompare={toggle}
