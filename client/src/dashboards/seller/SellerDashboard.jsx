@@ -1,5 +1,4 @@
-
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageShell from "../../components/layout/PageShell";
 import Notice from "../../components/common/Notice";
@@ -18,6 +17,16 @@ import { useAuth } from "../../context/AuthContext";
 const LOW_STOCK = 10;
 const PHONE_RE = /^[0-9+\-\s]{8,15}$/;
 
+const idOf = (item) => String(item?._id || item?.id || "");
+
+const scrollIntoEditView = (el) => {
+  if (!el || typeof el.scrollIntoView !== "function") return;
+  el.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest",
+  });
+};
+
 const errorText = (e) =>
   e.details?.length
     ? `${e.message}: ${e.details.map((d) => `${d.field} – ${d.message}`).join("; ")}`
@@ -25,6 +34,8 @@ const errorText = (e) =>
 
 /* ---------- Create / edit shop form ---------- */
 function ShopForm({ initial, submitLabel, busy, onSubmit, onCancel }) {
+  const formRef = useRef(null);
+
   const [form, setForm] = useState({
     name: initial?.name || "",
     area: initial?.area || "",
@@ -44,6 +55,10 @@ function ShopForm({ initial, submitLabel, busy, onSubmit, onCancel }) {
   const [errors, setErrors] = useState({});
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  const handleEditActivity = () => {
+    scrollIntoEditView(formRef.current);
+  };
 
   const findOnMap = async () => {
     const text = form.address.trim();
@@ -172,7 +187,14 @@ function ShopForm({ initial, submitLabel, busy, onSubmit, onCancel }) {
   };
 
   return (
-    <form className="form-grid" onSubmit={submit} noValidate>
+    <form
+      ref={formRef}
+      className="form-grid"
+      onSubmit={submit}
+      onFocus={handleEditActivity}
+      onInput={handleEditActivity}
+      noValidate
+    >
       <label className="field">
         Shop name
         <input
@@ -280,8 +302,9 @@ function ShopForm({ initial, submitLabel, busy, onSubmit, onCancel }) {
 
 /* ---------- Stock table row ---------- */
 function StockRow({ item, busy, onSave, onRemove }) {
+  const rowRef = useRef(null);
   const p = item.product;
-  const pid = p.id || p._id;
+  const pid = idOf(p);
 
   const [price, setPrice] = useState(String(item.price));
   const [qty, setQty] = useState(String(item.quantity));
@@ -290,6 +313,10 @@ function StockRow({ item, busy, onSave, onRemove }) {
     setPrice(String(item.price));
     setQty(String(item.quantity));
   }, [item.price, item.quantity]);
+
+  const handleRowEdit = () => {
+    scrollIntoEditView(rowRef.current);
+  };
 
   const priceOk = price !== "" && Number(price) >= 0;
   const qtyOk =
@@ -302,7 +329,7 @@ function StockRow({ item, busy, onSave, onRemove }) {
     Number(qty) !== item.quantity;
 
   return (
-    <tr>
+    <tr ref={rowRef} onFocus={handleRowEdit} onInput={handleRowEdit}>
       <th scope="row">
         <strong>{p.name}</strong>
         <span
@@ -351,12 +378,13 @@ function StockRow({ item, busy, onSave, onRemove }) {
           <button
             className="btn"
             disabled={busy || !dirty || !priceOk || !qtyOk}
-            onClick={() =>
+            onClick={() => {
+              if (!pid) return;
               onSave(pid, {
                 price: Number(price),
                 quantity: Number(qty),
-              })
-            }
+              });
+            }}
           >
             Save
           </button>
@@ -365,6 +393,7 @@ function StockRow({ item, busy, onSave, onRemove }) {
             className="btn btn-ghost"
             disabled={busy}
             onClick={() => {
+              if (!pid) return;
               if (
                 window.confirm(
                   `Remove ${p.name} from your shop? Farmers will no longer see it.`
@@ -384,21 +413,30 @@ function StockRow({ item, busy, onSave, onRemove }) {
 
 /* ---------- Add product form ---------- */
 function AddProduct({ options, busy, onAdd }) {
+  const formRef = useRef(null);
   const [productId, setProductId] = useState("");
   const [price, setPrice] = useState("");
   const [qty, setQty] = useState("");
   const [error, setError] = useState("");
 
+  const handleAddEdit = () => {
+    scrollIntoEditView(formRef.current);
+  };
+
   const choose = (id) => {
     setProductId(id);
-    const p = options.find((o) => o.id === id);
-    setPrice(p ? String(p.price) : "");
+    setError("");
+    const p = options.find((o) => idOf(o) === id);
+    setPrice(p != null && p.price != null ? String(p.price) : "");
   };
 
   const submit = (e) => {
     e.preventDefault();
 
-    if (!productId) return setError("Choose a product");
+    const selected = options.find((o) => idOf(o) === productId);
+    const validProductId = idOf(selected) || productId;
+
+    if (!validProductId) return setError("Choose a product");
     if (price === "" || Number(price) < 0) {
       return setError("Enter a valid price");
     }
@@ -414,7 +452,7 @@ function AddProduct({ options, busy, onAdd }) {
     setError("");
 
     onAdd({
-      product: productId,
+      product: validProductId,
       price: Number(price),
       quantity: Number(qty),
     }).then((ok) => {
@@ -435,7 +473,14 @@ function AddProduct({ options, busy, onAdd }) {
   }
 
   return (
-    <form className="form-grid add-form" onSubmit={submit} noValidate>
+    <form
+      ref={formRef}
+      className="form-grid add-form"
+      onSubmit={submit}
+      onFocus={handleAddEdit}
+      onInput={handleAddEdit}
+      noValidate
+    >
       <label className="field">
         Product
         <select
@@ -444,11 +489,14 @@ function AddProduct({ options, busy, onAdd }) {
           onChange={(e) => choose(e.target.value)}
         >
           <option value="">Choose a product…</option>
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.name} ({o.unit})
-            </option>
-          ))}
+          {options.map((o) => {
+            const oid = idOf(o);
+            return (
+              <option key={oid} value={oid}>
+                {o.name} ({o.unit})
+              </option>
+            );
+          })}
         </select>
       </label>
 
@@ -492,7 +540,6 @@ function AddProduct({ options, busy, onAdd }) {
 
 /* ---------- Seller Dashboard ---------- */
 export default function SellerDashboard() {
-  // Hook must be inside the component
   const { csrfToken } = useAuth();
 
   const [shop, setShop] = useState(undefined);
@@ -501,6 +548,7 @@ export default function SellerDashboard() {
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const addSectionRef = useRef(null);
 
   const load = useCallback(async () => {
     try {
@@ -524,7 +572,7 @@ export default function SellerDashboard() {
 
   useEffect(() => {
     getProducts({ limit: 50, sort: "rating" })
-      .then((r) => setCatalog(r.data))
+      .then((r) => setCatalog(Array.isArray(r.data) ? r.data : []))
       .catch(() => {});
   }, []);
 
@@ -631,14 +679,18 @@ export default function SellerDashboard() {
   }
 
   /* ---------- Dashboard ---------- */
-  const shopId = shop.id || shop._id;
+  const shopId = idOf(shop);
   const stock = (shop.stock || []).filter((s) => s.product);
 
   const inShop = new Set(
-    stock.map((s) => s.product.id || s.product._id)
+    stock.map((s) => idOf(s.product)).filter(Boolean)
   );
 
-  const options = catalog.filter((p) => !inShop.has(p.id));
+  const options = catalog.filter((p) => {
+    const pid = idOf(p);
+    return pid && !inShop.has(pid);
+  });
+
   const units = stock.reduce((sum, s) => sum + s.quantity, 0);
 
   const low = stock.filter(
@@ -774,30 +826,33 @@ export default function SellerDashboard() {
                 </thead>
 
                 <tbody>
-                  {stock.map((item) => (
-                    <StockRow
-                      key={item.product.id || item.product._id}
-                      item={item}
-                      busy={busy}
-                      onSave={(pid, v) =>
-                        run(
-                          () =>
-                            saveStock(
-                              shopId,
-                              { product: pid, ...v },
-                              csrfToken
-                            ),
-                          "Saved. Farmers can see the new price and quantity."
-                        )
-                      }
-                      onRemove={(pid, name) =>
-                        run(
-                          () => removeStock(shopId, pid, csrfToken),
-                          `${name} removed from your shop.`
-                        )
-                      }
-                    />
-                  ))}
+                  {stock.map((item, idx) => {
+                    const pid = idOf(item.product);
+                    return (
+                      <StockRow
+                        key={pid || idx}
+                        item={item}
+                        busy={busy}
+                        onSave={(targetPid, v) =>
+                          run(
+                            () =>
+                              saveStock(
+                                shopId,
+                                { product: targetPid, ...v },
+                                csrfToken
+                              ),
+                            "Saved. Farmers can see the new price and quantity."
+                          )
+                        }
+                        onRemove={(targetPid, name) =>
+                          run(
+                            () => removeStock(shopId, targetPid, csrfToken),
+                            `${name} removed from your shop.`
+                          )
+                        }
+                      />
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -805,7 +860,7 @@ export default function SellerDashboard() {
         )}
       </section>
 
-      <section className="panel">
+      <section ref={addSectionRef} className="panel">
         <h2>Add a product</h2>
 
         <AddProduct
