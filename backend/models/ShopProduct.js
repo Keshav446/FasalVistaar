@@ -5,97 +5,52 @@ const mongoose = require("mongoose");
 
 const productSchema = new mongoose.Schema(
   {
-    productName: {
-      type: String,
-      required: true,
-      trim: true
+    name: { type: String, required: [true, "Name is required"], trim: true, minlength: 2 },
+    brand: { type: String, required: true, trim: true },
+    category: { type: String, required: true, enum: ["Fertilizer", "Irrigation", "Seeds"] },
+    // Finer group inside a category, e.g. "Drip Irrigation". Products can only be compared with the same type.
+    type: { type: String, trim: true },
+    description: { type: String, trim: true, maxlength: 400 },
+    crops: { type: [String], validate: [(v) => v.length > 0, "Add at least one crop"] },
+    price: { type: Number, required: true, min: 0 },
+    unit: { type: String, required: true, trim: true },
+    rating: { type: Number, default: 0, min: 0, max: 5 },
+
+    // Fertilizers: nutrient content, e.g. { name: "Nitrogen (N)", percent: 46 }
+    ingredients: [
+      {
+        _id: false,
+        name: { type: String, required: true },
+        percent: { type: Number, required: true, min: 0, max: 100 },
+      },
+    ],
+
+    // Irrigation and others: free key/value specs
+    specs: { type: Map, of: String, default: undefined },
+
+    verification: {
+      status: { type: String, enum: ["verified", "unverified"], default: "unverified" },
+      source: { type: String, default: "Not checked" },
     },
 
-    brand: {
-      type: String,
-      required: true,
-      trim: true
-    },
-
-    category: {
-      type: String,
-      required: true,
-      enum: ["Irrigation", "Seeds", "Fertilizer"],
-      trim: true
-    },
-
-    batchNumber: {
-      type: String,
-      required: true,
-      trim: true
-    },
-
-    registrationNumber: {
-      type: String,
-      trim: true,
-      default: ""
-    },
-
-    manufacturer: {
-      type: String,
-      required: true,
-      trim: true
-    },
-
-    qrCodeId: {
-      type: String,
-      unique: true,
-      sparse: true,
-      trim: true
-    },
-
-    // Source through which batch authorization was confirmed
-    authorizationSource: {
-      type: String,
-      enum: [
-        "manufacturer_api",
-        "manufacturer_document",
-        "authorized_distributor",
-        "admin_review"
-      ],
-      required: function () {
-        return this.status === "active";
-      }
-    },
-
-    // Manufacturer API record ID, document reference, etc.
-    authorizationReference: {
-      type: String,
-      trim: true,
-      required: function () {
-        return this.status === "active";
-      }
-    },
-
-    authorizedAt: {
-      type: Date,
-      required: function () {
-        return this.status === "active";
-      }
-    },
-
-    authorizedBy: {
-      type: String,
-      trim: true,
-      default: ""
-    },
-
-    status: {
-      type: String,
-      enum: ["pending", "active", "recalled", "suspended"],
-      default: "pending"
-    }
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   {
-    timestamps: true
+    timestamps: true,
+    collection: "shopproducts",
+    toJSON: {
+      flattenMaps: true,
+      transform: (_doc, ret) => {
+        ret.id = ret._id.toString();
+        delete ret._id;
+        delete ret.__v;
+        return ret;
+      },
+    },
   }
 );
 
-const Product = mongoose.model("ShopProduct", productSchema);
+productSchema.index({ category: 1, type: 1, price: 1 });
+productSchema.index({ crops: 1 });
 
-module.exports = Product;
+module.exports = mongoose.model("ShopProduct", productSchema);

@@ -2,7 +2,8 @@ import { rupees } from "../../../utils/scoring";
 import { VerifiedBadge } from "../../../components/cards/ProductCard";
 
 export default function ProductComparison({ items, scores, onClose, onRemove }) {
-  const best = [...items].sort((a, b) => scores[b.id] - scores[a.id])[0];
+  const idOf = (p) => p.id || p._id;
+  const best = [...items].sort((a, b) => scores[idOf(b)] - scores[idOf(a)])[0];
   const cheapest = Math.min(...items.map((i) => i.price));
   const topRating = Math.max(...items.map((i) => i.rating));
   const ingredientNames = [...new Set(items.flatMap((i) => i.ingredients.map((g) => g.name)))];
@@ -14,7 +15,7 @@ export default function ProductComparison({ items, scores, onClose, onRemove }) 
   const cheapestKg = showPerKg ? Math.min(...items.map(perKg)) : 0;
 
   const Row = ({ label, render, highlight }) => (
-    <tr><th scope="row">{label}</th>{items.map((i) => <td key={i.id} className={highlight?.(i) ? "win" : ""}>{render(i) || "—"}</td>)}</tr>
+    <tr><th scope="row">{label}</th>{items.map((i) => <td key={idOf(i)} className={highlight?.(i) ? "win" : ""}>{render(i) || "—"}</td>)}</tr>
   );
 
   return (
@@ -26,8 +27,8 @@ export default function ProductComparison({ items, scores, onClose, onRemove }) 
       <div className="table-wrap">
         <table>
           <thead><tr><th />{items.map((i) => (
-            <th key={i.id}>{i.name}{i.id === best.id && <span className="badge badge-ok">Best match</span>}
-              <button className="link" onClick={() => onRemove(i.id)}>Remove</button></th>))}</tr></thead>
+            <th key={idOf(i)}>{i.name}{idOf(i) === idOf(best) && <span className="badge badge-ok">Best match</span>}
+              <button className="link" onClick={() => onRemove(idOf(i))}>Remove</button></th>))}</tr></thead>
           <tbody>
             <Row label="Brand" render={(i) => i.brand} />
             <Row label="Price" render={(i) => `${rupees(i.price)} / ${i.unit}`} highlight={(i) => i.price === cheapest} />
@@ -43,7 +44,7 @@ export default function ProductComparison({ items, scores, onClose, onRemove }) 
             <Row label="Verification" render={(i) => <VerifiedBadge {...i.verification} />} />
             <Row label="Checked against" render={(i) => i.verification.source} />
             <Row label="Suits crops" render={(i) => i.crops.join(", ")} />
-            <Row label="Match score" render={(i) => `${scores[i.id]}%`} highlight={(i) => i.id === best.id} />
+            <Row label="Match score" render={(i) => `${scores[idOf(i)]}%`} highlight={(i) => idOf(i) === idOf(best)} />
           </tbody>
         </table>
       </div>
